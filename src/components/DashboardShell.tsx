@@ -25,6 +25,7 @@ import {
   Plus,
   Building2,
   UserCheck,
+  QrCode,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { SessionUser } from "@/lib/auth";
@@ -38,6 +39,7 @@ const NAV_GROUPS = [
       { href: "/dashboard/members", label: "Members", icon: Users },
       { href: "/dashboard/plans", label: "Plans", icon: Award },
       { href: "/dashboard/attendance", label: "Attendance", icon: CalendarCheck },
+      { href: "/dashboard/gate", label: "Gate QR", icon: QrCode },
       { href: "/dashboard/payments", label: "Payments", icon: CreditCard },
     ],
   },
@@ -159,7 +161,9 @@ export default function DashboardShell({
                   {group.label}
                 </p>
               )}
-              {group.items.map((item) => {
+              {group.items
+                .filter((item) => !(item.href === "/dashboard/gate" && user.role === "trainer"))
+                .map((item) => {
                 const active = isActive(item.href);
                 const Icon = item.icon;
                 return (
@@ -236,7 +240,9 @@ export default function DashboardShell({
               {NAV_GROUPS.map((group) => (
                 <div key={group.label} className="space-y-0.5">
                   <p className="px-2.5 pb-1 hud-mono">{group.label}</p>
-                  {group.items.map((item) => {
+                  {group.items
+                .filter((item) => !(item.href === "/dashboard/gate" && user.role === "trainer"))
+                .map((item) => {
                     const active = isActive(item.href);
                     const Icon = item.icon;
                     return (

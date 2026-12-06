@@ -12,6 +12,8 @@ const gymProfileSchema = z.object({
   monthly_price_cents: z.coerce.number().int().min(0).optional().default(149900),
   quarterly_price_cents: z.coerce.number().int().min(0).optional().default(399900),
   yearly_price_cents: z.coerce.number().int().min(0).optional().default(1199900),
+  latitude: z.number().finite().nullable().optional(),
+  longitude: z.number().finite().nullable().optional(),
 });
 
 export async function GET() {
@@ -20,7 +22,8 @@ export async function GET() {
 
   const res = await query(
     `SELECT gym_name, city, phone, about, facilities_json,
-            monthly_price_cents, quarterly_price_cents, yearly_price_cents
+            monthly_price_cents, quarterly_price_cents, yearly_price_cents,
+            latitude, longitude
      FROM gym_settings
      WHERE gym_id = $1
      LIMIT 1`,
@@ -66,8 +69,9 @@ export async function PATCH(request: Request) {
   const res = await query(
     `INSERT INTO gym_settings (
        gym_id, gym_name, city, phone, about, facilities_json,
-       monthly_price_cents, quarterly_price_cents, yearly_price_cents, updated_at
-     ) VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, NOW())
+       monthly_price_cents, quarterly_price_cents, yearly_price_cents,
+       latitude, longitude, updated_at
+     ) VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10, $11, NOW())
      ON CONFLICT (gym_id) DO UPDATE SET
        gym_name = EXCLUDED.gym_name,
        city = EXCLUDED.city,
@@ -77,9 +81,12 @@ export async function PATCH(request: Request) {
        monthly_price_cents = EXCLUDED.monthly_price_cents,
        quarterly_price_cents = EXCLUDED.quarterly_price_cents,
        yearly_price_cents = EXCLUDED.yearly_price_cents,
+       latitude = EXCLUDED.latitude,
+       longitude = EXCLUDED.longitude,
        updated_at = NOW()
      RETURNING gym_name, city, phone, about, facilities_json,
-               monthly_price_cents, quarterly_price_cents, yearly_price_cents`,
+               monthly_price_cents, quarterly_price_cents, yearly_price_cents,
+               latitude, longitude`,
     [
       user.gymId,
       d.gym_name,
@@ -90,6 +97,8 @@ export async function PATCH(request: Request) {
       d.monthly_price_cents,
       d.quarterly_price_cents,
       d.yearly_price_cents,
+      d.latitude ?? null,
+      d.longitude ?? null,
     ]
   );
 

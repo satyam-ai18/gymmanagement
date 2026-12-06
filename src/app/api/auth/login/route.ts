@@ -27,9 +27,11 @@ export async function POST(request: Request) {
       password_hash: string;
       role: SessionUser["role"];
       gym_id: number;
+      member_id: number | null;
+      must_change_password: boolean;
       gym_status: string;
     }>(
-      `SELECT u.id, u.name, u.email, u.password_hash, u.role, u.gym_id, g.status AS gym_status
+      `SELECT u.id, u.name, u.email, u.password_hash, u.role, u.gym_id, u.member_id, u.must_change_password, g.status AS gym_status
        FROM users u
        JOIN gyms g ON g.id = u.gym_id
        WHERE LOWER(u.email) = $1
@@ -60,13 +62,20 @@ export async function POST(request: Request) {
       email: user.email,
       role: user.role,
       gymId: user.gym_id,
+      memberId: user.member_id,
+      mustChangePassword: user.must_change_password,
     };
 
     const token = await signSessionToken(sessionUser);
     const isHttps =
       request.headers.get("x-forwarded-proto") === "https" ||
       request.url.startsWith("https://");
-    const response = NextResponse.json({ user: sessionUser });
+    const redirectTo = user.must_change_password
+      ? "/change-password"
+      : user.role === "member"
+        ? "/member"
+        : "/dashboard";
+    const response = NextResponse.json({ user: sessionUser, redirectTo });
     response.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",

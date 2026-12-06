@@ -50,6 +50,11 @@ export default function MembersPage() {
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [editingMember, setEditingMember] = useState<Member | null>(null);
+  const [createdLogin, setCreatedLogin] = useState<{
+    name: string;
+    email: string;
+    temporaryPassword: string;
+  } | null>(null);
   const [toast, setToast] = useState("");
 
   // Add form state
@@ -130,6 +135,13 @@ export default function MembersPage() {
         return;
       }
       setShowAdd(false);
+      if (data.memberLogin?.email && data.memberLogin?.temporaryPassword) {
+        setCreatedLogin({
+          name: fullName.trim() || data.member?.full_name || "Member",
+          email: data.memberLogin.email,
+          temporaryPassword: data.memberLogin.temporaryPassword,
+        });
+      }
       setFullName("");
       setEmail("");
       setPhone("");
@@ -601,6 +613,47 @@ export default function MembersPage() {
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* One-time Member Login Credentials Modal */}
+      <Modal
+        open={Boolean(createdLogin)}
+        onClose={() => setCreatedLogin(null)}
+        title="Member Login Created"
+        subtitle="Share this once. The member must set a new password at first sign in."
+      >
+        {createdLogin && (
+          <div className="space-y-3 text-sm">
+            <div className="rounded-md border border-[var(--line)] bg-white/[0.02] p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-[var(--mut)]">Member</span>
+                <span className="font-medium text-[var(--fg)]">{createdLogin.name}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-[var(--mut)]">Login email</span>
+                <code className="font-mono text-xs text-[var(--acc)] select-all">{createdLogin.email}</code>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-[var(--mut)]">Temporary password</span>
+                <code className="font-mono text-xs px-2 py-0.5 rounded bg-black/40 border border-[var(--line)] text-white select-all">
+                  {createdLogin.temporaryPassword}
+                </code>
+              </div>
+            </div>
+            <p className="text-xs text-amber-300">
+              This temporary password is shown only once and cannot be retrieved later.
+            </p>
+            <div className="pt-2 flex justify-end border-t border-[var(--line)]">
+              <button
+                type="button"
+                onClick={() => setCreatedLogin(null)}
+                className="px-4 py-1.5 rounded-md text-xs font-semibold bg-[var(--acc)] text-[var(--acc-fg)] cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );

@@ -27,7 +27,7 @@ export default function LoginPage() {
         setError(data.error || "Invalid credentials");
         return;
       }
-      router.push("/dashboard");
+      router.push(data.redirectTo || "/dashboard");
       router.refresh();
     } catch {
       setError("Network error. Please try again.");

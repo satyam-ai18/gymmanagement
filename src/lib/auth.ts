@@ -10,8 +10,10 @@ export interface SessionUser {
   id: number;
   name: string;
   email: string;
-  role: "super_admin" | "gym_admin" | "admin" | "staff" | "trainer";
+  role: "super_admin" | "gym_admin" | "admin" | "staff" | "trainer" | "member";
   gymId: number;
+  memberId?: number | null;
+  mustChangePassword?: boolean;
 }
 
 function getJwtSecret(): Uint8Array {
@@ -35,6 +37,8 @@ export async function signSessionToken(user: SessionUser): Promise<string> {
     email: user.email,
     role: user.role,
     gymId: user.gymId,
+    memberId: user.memberId ?? null,
+    mustChangePassword: Boolean(user.mustChangePassword),
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -65,7 +69,8 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
       role !== "gym_admin" &&
       role !== "admin" &&
       role !== "staff" &&
-      role !== "trainer"
+      role !== "trainer" &&
+      role !== "member"
     ) {
       return null;
     }
@@ -76,6 +81,8 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
       email: String(payload.email),
       role,
       gymId,
+      memberId: payload.memberId ? Number(payload.memberId) : null,
+      mustChangePassword: Boolean(payload.mustChangePassword),
     };
   } catch {
     return null;
@@ -103,9 +110,11 @@ export async function requireTenantUser(): Promise<
     email: string;
     role: SessionUser["role"];
     gym_id: number;
+    member_id: number | null;
+    must_change_password: boolean;
     gym_status: string;
   }>(
-    `SELECT u.id, u.name, u.email, u.role, u.gym_id, g.status AS gym_status
+    `SELECT u.id, u.name, u.email, u.role, u.gym_id, u.member_id, u.must_change_password, g.status AS gym_status
      FROM users u
      JOIN gyms g ON g.id = u.gym_id
      WHERE u.id = $1 AND u.gym_id = $2
@@ -122,6 +131,12 @@ export async function requireTenantUser(): Promise<
       error: NextResponse.json({ error: "Forbidden: Gym account is not active" }, { status: 403 }),
     };
   }
+  if (row.role === "member" || row.role === "super_admin") {
+    return {
+      user: null,
+      error: NextResponse.json({ error: "Forbidden" }, { status: 403 }),
+    };
+  }
   return {
     user: {
       id: row.id,
@@ -129,6 +144,57 @@ export async function requireTenantUser(): Promise<
       email: row.email,
       role: row.role,
       gymId: row.gym_id,
+      memberId: row.member_id,
+      mustChangePassword: row.must_change_password,
+    },
+    error: null,
+  };
+}
+
+export async function requireActiveGymAccount(): Promise<
+  | { user: SessionUser; error: null }
+  | { user: null; error: NextResponse }
+> {
+  const sessionUser = await getSessionUser();
+  if (!sessionUser) {
+    return { user: null, error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+  }
+  const res = await query<{
+    id: number;
+    name: string;
+    email: string;
+    role: SessionUser["role"];
+    gym_id: number;
+    member_id: number | null;
+    must_change_password: boolean;
+    gym_status: string;
+  }>(
+    `SELECT u.id, u.name, u.email, u.role, u.gym_id, u.member_id, u.must_change_password, g.status AS gym_status
+     FROM users u
+     JOIN gyms g ON g.id = u.gym_id
+     WHERE u.id = $1 AND u.gym_id = $2
+     LIMIT 1`,
+    [sessionUser.id, sessionUser.gymId]
+  );
+  const row = res.rows[0];
+  if (!row) {
+    return { user: null, error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+  }
+  if (row.gym_status !== "active") {
+    return {
+      user: null,
+      error: NextResponse.json({ error: "Forbidden: Gym account is not active" }, { status: 403 }),
+    };
+  }
+  return {
+    user: {
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      role: row.role,
+      gymId: row.gym_id,
+      memberId: row.member_id,
+      mustChangePassword: row.must_change_password,
     },
     error: null,
   };

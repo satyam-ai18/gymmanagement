@@ -950,6 +950,43 @@ export async function ensureDbReady(): Promise<DbAdapter> {
         `);
       }
 
+      const mig5Check = await adapter.query<{ version: string }>(
+        "SELECT version FROM schema_migrations WHERE version = '005_member_qr_and_staff_attendance' LIMIT 1"
+      );
+      if (mig5Check.rows.length === 0) {
+        await adapter.exec(`
+          BEGIN;
+
+          ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+          ALTER TABLE users ADD CONSTRAINT users_role_check
+            CHECK (role IN ('super_admin', 'gym_admin', 'admin', 'staff', 'trainer', 'member'));
+          ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE;
+          ALTER TABLE users ADD COLUMN IF NOT EXISTS member_id INTEGER REFERENCES members(id) ON DELETE SET NULL;
+
+          ALTER TABLE gym_settings ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
+          ALTER TABLE gym_settings ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
+
+          CREATE TABLE IF NOT EXISTS staff_attendance (
+            id SERIAL PRIMARY KEY,
+            gym_id INTEGER NOT NULL REFERENCES gyms(id) ON DELETE RESTRICT,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            role VARCHAR(32) NOT NULL,
+            check_in_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            check_out_at TIMESTAMPTZ,
+            method VARCHAR(24) NOT NULL DEFAULT 'qr',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+
+          CREATE INDEX IF NOT EXISTS idx_staff_attendance_gym_user ON staff_attendance(gym_id, user_id, check_in_at DESC);
+
+          INSERT INTO schema_migrations (version, name)
+          VALUES ('005_member_qr_and_staff_attendance', 'Member role, must_change_password, gym lat/lng geofence, and staff_attendance')
+          ON CONFLICT (version) DO NOTHING;
+
+          COMMIT;
+        `);
+      }
+
       await seedInitialData(adapter);
 
       // Ensure default super_admin owner exists (non-destructive if already present)

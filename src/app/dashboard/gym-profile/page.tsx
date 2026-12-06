@@ -19,6 +19,8 @@ export default function GymProfilePage() {
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
   const [about, setAbout] = useState("");
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
   const [facilities, setFacilities] = useState<string[]>([]);
   const [monthlyPrice, setMonthlyPrice] = useState("1499");
   const [quarterlyPrice, setQuarterlyPrice] = useState("3999");
@@ -36,6 +38,8 @@ export default function GymProfilePage() {
         setCity(p.city || "");
         setPhone(p.phone || "");
         setAbout(p.about || "");
+        setLatitude(p.latitude != null ? String(p.latitude) : "");
+        setLongitude(p.longitude != null ? String(p.longitude) : "");
         setFacilities(Array.isArray(p.facilities_json) ? p.facilities_json : []);
         setMonthlyPrice(String(Math.round((p.monthly_price_cents ?? 149900) / 100)));
         setQuarterlyPrice(String(Math.round((p.quarterly_price_cents ?? 399900) / 100)));
@@ -63,6 +67,8 @@ export default function GymProfilePage() {
           city,
           phone,
           about,
+          latitude: latitude.trim() === "" ? null : Number(latitude),
+          longitude: longitude.trim() === "" ? null : Number(longitude),
           facilities,
           monthly_price_cents: Math.round(Number(monthlyPrice || 0) * 100),
           quarterly_price_cents: Math.round(Number(quarterlyPrice || 0) * 100),
@@ -111,6 +117,30 @@ export default function GymProfilePage() {
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
+              className="w-full bg-transparent border border-[var(--line)] p-3 mt-1 text-[var(--fg)]"
+            />
+          </label>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="block text-sm text-[var(--mut)]">
+            Gate Latitude (optional, for 100m QR geofence)
+            <input
+              type="number"
+              step="any"
+              placeholder="e.g. 28.6139"
+              value={latitude}
+              onChange={(e) => setLatitude(e.target.value)}
+              className="w-full bg-transparent border border-[var(--line)] p-3 mt-1 text-[var(--fg)]"
+            />
+          </label>
+          <label className="block text-sm text-[var(--mut)]">
+            Gate Longitude (optional, for 100m QR geofence)
+            <input
+              type="number"
+              step="any"
+              placeholder="e.g. 77.2090"
+              value={longitude}
+              onChange={(e) => setLongitude(e.target.value)}
               className="w-full bg-transparent border border-[var(--line)] p-3 mt-1 text-[var(--fg)]"
             />
           </label>
