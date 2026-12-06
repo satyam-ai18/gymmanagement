@@ -14,15 +14,6 @@ const FLOOR_GLB_FILES = [
   "/models/floor-5-barbell-pro.glb",
 ];
 
-const FLOOR_PALETTES: Array<[number, number]> = [
-  [0xff7a1a, 0x8b5cf6], // 0: orange / purple
-  [0xff3b3b, 0xffb020], // 1: red / amber
-  [0x22d3ee, 0x3b82f6], // 2: cyan / blue
-  [0x22c55e, 0x06b6d4], // 3: green / cyan
-  [0xec4899, 0x8b5cf6], // 4: pink / violet
-  [0xc6ff3d, 0xff8a1a], // 5: lime / orange
-];
-
 export interface ForgeSceneProps {
   dimmed?: boolean;
   routeKey?: string;
@@ -96,16 +87,7 @@ export default function ForgeSceneCanvas({
     const rubberMat = makeMat(0x1b1b1e, 0.15, 0.8);
     const accentMat = makeMat(accColor, 0.2, 0.45);
     const ironMat = makeMat(0x25252a, 0.6, 0.45);
-
-    const q = (c: number) => makeMat(c, 0.25, 0.45);
-    const RD = q(0xe53935);
-    const BL = q(0x1e88e5);
-    const YL = q(0xfdd835);
-    const GN = q(0x43a047);
-    const OR = q(0xfb8c00);
-    const CY = q(0x00bcd4);
-    const PK = q(0xec407a);
-    const PL = [RD, OR, YL, GN, CY, BL, PK];
+    const padMat = makeMat(0x202024, 0.1, 0.6);
 
     const makeCyl = (r: number, t: number, mat: THREE.Material, seg = 48) => {
       const geo = new THREE.CylinderGeometry(r, r, t, seg);
@@ -133,7 +115,7 @@ export default function ForgeSceneCanvas({
       return t;
     };
 
-    const buildBarbell = (plateMats: THREE.Material[]) => {
+    const buildBarbell = (plateMat: THREE.Material) => {
       const g = new THREE.Group();
       g.add(alignX(makeCyl(0.07, 7.6, steelMat, 24)));
       [-1, 1].forEach((side) => {
@@ -141,8 +123,8 @@ export default function ForgeSceneCanvas({
           [1.15, 0.28, 1.25],
           [0.95, 0.22, 1.58],
           [0.75, 0.2, 1.86],
-        ].forEach(([r, t, x], k) => {
-          const p = alignX(makeCyl(r, t, plateMats[k] || rubberMat));
+        ].forEach(([r, t, x]) => {
+          const p = alignX(makeCyl(r, t, plateMat));
           p.position.x = side * x;
           g.add(p, makeAccentRing(r * 0.78, x + t / 2 + 0.01, side));
         });
@@ -153,11 +135,11 @@ export default function ForgeSceneCanvas({
       return g;
     };
 
-    const buildDumbbell = (sz: number, headMat: THREE.Material = rubberMat) => {
+    const buildDumbbell = (sz: number) => {
       const g = new THREE.Group();
       g.add(alignX(makeCyl(0.06, 1.2, steelMat, 20)));
       [-1, 1].forEach((side) => {
-        const hex = alignX(makeCyl(0.34 * sz, 0.45, headMat, 6));
+        const hex = alignX(makeCyl(0.34 * sz, 0.45, rubberMat, 6));
         hex.position.x = side * 0.76;
         g.add(hex);
         const cap = alignX(makeCyl(0.12, 0.06, steelMat, 16));
@@ -167,14 +149,14 @@ export default function ForgeSceneCanvas({
       return g;
     };
 
-    const buildKettlebell = (x: number, scale: number, mat: THREE.Material) => {
+    const buildKettlebell = (x: number, scale: number) => {
       const g = new THREE.Group();
       const bodyGeo = new THREE.SphereGeometry(1.2, 40, 28);
       const handleGeo = new THREE.TorusGeometry(0.7, 0.16, 16, 40, Math.PI);
       const badgeGeo = new THREE.CircleGeometry(0.42, 32);
       disposables.push(bodyGeo, handleGeo, badgeGeo);
 
-      const body = new THREE.Mesh(bodyGeo, mat);
+      const body = new THREE.Mesh(bodyGeo, ironMat);
       const handle = new THREE.Mesh(handleGeo, ironMat);
       const badge = new THREE.Mesh(badgeGeo, accentMat);
       body.position.y = -0.3;
@@ -194,17 +176,16 @@ export default function ForgeSceneCanvas({
       return g;
     });
 
-    // 0: Coloured Barbell
-    stations[0].add(buildBarbell([RD, BL, YL]));
+    // 0: Steel Barbell + Rubber Plates
+    stations[0].add(buildBarbell(rubberMat));
 
-    // 1: Coloured Dumbbell Rack
-    const rackMats = [BL, GN, OR];
+    // 1: Dumbbell Rack
     [
       [0.8, -0.9],
       [1.0, 0.1],
       [1.25, 1.1],
-    ].forEach(([s, y], idx) => {
-      const d = buildDumbbell(s, rackMats[idx]);
+    ].forEach(([s, y]) => {
+      const d = buildDumbbell(s);
       d.position.y = y + 0.4;
       stations[1].add(d);
       const shelf = makeBox(3.4, 0.1, 1.1, ironMat);
@@ -217,16 +198,12 @@ export default function ForgeSceneCanvas({
       stations[1].add(post);
     });
 
-    // 2: Coloured Kettlebells
-    stations[2].add(
-      buildKettlebell(-2.9, 0.8, RD),
-      buildKettlebell(0, 1, BL),
-      buildKettlebell(2.9, 0.85, YL)
-    );
+    // 2: Three Kettlebells
+    stations[2].add(buildKettlebell(-2.9, 0.8), buildKettlebell(0, 1), buildKettlebell(2.9, 0.85));
 
-    // 3: Rainbow Plate Stack
+    // 3: Plate Stack
     for (let i = 0; i < 7; i++) {
-      const p = makeCyl(1.2, 0.26, PL[i]);
+      const p = makeCyl(1.2, 0.26, i === 6 ? accentMat : rubberMat);
       p.position.y = i * 0.29 - 0.9;
       stations[3].add(p);
     }
@@ -240,8 +217,8 @@ export default function ForgeSceneCanvas({
     topRing.position.y = -0.9 + 6 * 0.29 + 0.14;
     stations[3].add(topRing);
 
-    // 4: Blue Weight Bench + Orange Dumbbell
-    stations[4].add(makeBox(3.6, 0.32, 1.1, q(0x1e6fd9)));
+    // 4: Weight Bench + Dumbbell
+    stations[4].add(makeBox(3.6, 0.32, 1.1, padMat));
     [-1.3, 1.3].forEach((x) => {
       const leg = makeBox(0.16, 1.0, 0.9, steelMat);
       leg.position.set(x, -0.66, 0);
@@ -249,68 +226,29 @@ export default function ForgeSceneCanvas({
     });
     const trim = makeBox(3.62, 0.04, 0.04, accentMat);
     trim.position.set(0, 0.02, 0.56);
-    const benchDumb = buildDumbbell(0.8, OR);
+    const benchDumb = buildDumbbell(0.8);
     benchDumb.position.y = 0.55;
     stations[4].add(trim, benchDumb);
 
-    // 5: Pro Barbell
-    stations[5].add(buildBarbell([GN, CY, PK]));
+    // 5: Accent Barbell
+    stations[5].add(buildBarbell(accentMat));
 
-    // Dark Glossy Rubber Tile Floor + Tinted Seam Grid
-    const tileCanvas = document.createElement("canvas");
-    tileCanvas.width = 256;
-    tileCanvas.height = 256;
-    const ctx2d = tileCanvas.getContext("2d");
-    if (ctx2d) {
-      ctx2d.fillStyle = isDark ? "#1b1b20" : "#cbcac4";
-      ctx2d.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 600; i++) {
-        ctx2d.fillStyle = `rgba(${isDark ? "255,255,255" : "0,0,0"},${Math.random() * 0.05})`;
-        ctx2d.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-      }
-      ctx2d.strokeStyle = isDark ? "#060607" : "#8d8d88";
-      ctx2d.lineWidth = 6;
-      ctx2d.strokeRect(0, 0, 256, 256);
-      ctx2d.strokeStyle = isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.55)";
-      ctx2d.lineWidth = 2;
-      ctx2d.strokeRect(6, 6, 244, 244);
-    }
-    const floorTex = new THREE.CanvasTexture(tileCanvas);
-    floorTex.wrapS = THREE.RepeatWrapping;
-    floorTex.wrapT = THREE.RepeatWrapping;
-    floorTex.repeat.set(100, 100);
-    floorTex.anisotropy = 8;
-    floorTex.colorSpace = THREE.SRGBColorSpace;
-    disposables.push(floorTex);
-
+    // Rubber Gym Floor + Subtle Accent Grid
     const floorGeo = new THREE.PlaneGeometry(400, 400);
-    const floorMat = new THREE.MeshStandardMaterial({
-      map: floorTex,
-      metalness: 0.15,
-      roughness: 0.5,
-    });
-    disposables.push(floorGeo, floorMat);
+    disposables.push(floorGeo);
+    const floorMat = makeMat(isDark ? 0x121214 : 0xcfcfca, 0.1, 0.9);
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.rotation.x = -Math.PI / 2;
     floorMesh.position.y = -1.9;
     scene.add(floorMesh);
 
-    const grid = new THREE.GridHelper(400, 100, 0xffffff, 0xffffff);
-    const gridMat = grid.material as THREE.LineBasicMaterial;
+    const grid = new THREE.GridHelper(400, 200, accColor, accColor);
+    const gridMat = grid.material as THREE.Material;
     gridMat.transparent = true;
-    gridMat.opacity = isDark ? 0.4 : 0.5;
+    gridMat.opacity = isDark ? 0.14 : 0.22;
     disposables.push(grid.geometry, gridMat);
     grid.position.y = -1.89;
     scene.add(grid);
-
-    const paletteColors = FLOOR_PALETTES.map(([h1, h2]) => [
-      new THREE.Color(h1),
-      new THREE.Color(h2),
-    ]);
-    const c1 = new THREE.Color();
-    const c2 = new THREE.Color();
-    const c3 = new THREE.Color();
-    const rootStyle = document.documentElement.style;
 
     // GLTFLoader + DRACOLoader hook for /public/models/*.glb overrides
     const dracoLoader = new DRACOLoader();
@@ -426,23 +364,7 @@ export default function ForgeSceneCanvas({
       keyLight.position.set(3, 7, z + 6);
       rimLight.position.set(-6, 2, z - 2);
       floorMesh.position.z = z;
-      floorTex.offset.y = -z / 4;
-      grid.position.z = Math.round(z / 4) * 4;
-
-      // Dynamic per-floor color interpolation
-      const f = Math.max(0, Math.min(5, cur));
-      const idx = Math.min(4, Math.floor(f));
-      const u = f - idx;
-      c1.copy(paletteColors[idx][0]).lerp(paletteColors[idx + 1][0], u);
-      c2.copy(paletteColors[idx][1]).lerp(paletteColors[idx + 1][1], u);
-      c3.copy(c1).multiplyScalar(isDark ? 1 : 0.6);
-
-      rootStyle.setProperty("--a1", `#${c1.getHexString()}`);
-      rootStyle.setProperty("--a2", `#${c2.getHexString()}`);
-      rootStyle.setProperty("--acc", `#${c3.getHexString()}`);
-      accentMat.color.copy(c1);
-      gridMat.color.copy(c1);
-      rimLight.color.copy(c2);
+      grid.position.z = Math.round(z / 2) * 2;
 
       stations.forEach((g, i) => {
         const d = cur - i;

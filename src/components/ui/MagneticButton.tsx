@@ -40,7 +40,7 @@ export function MagneticButton({
 
   const baseStyles =
     variant === "primary"
-      ? "btn-grad inline-flex items-center justify-center gap-2 border px-6 py-3.5 text-xs font-bold uppercase tracking-[0.1em] transition-transform duration-200 hover:brightness-105 focus-visible:outline-2 focus-visible:outline-[var(--acc)]"
+      ? "inline-flex items-center justify-center gap-2 bg-[var(--acc)] text-[var(--acc-fg)] border border-[var(--acc)] px-6 py-3.5 text-xs font-bold uppercase tracking-[0.1em] transition-transform duration-200 hover:brightness-105 focus-visible:outline-2 focus-visible:outline-[var(--acc)]"
       : "btn-sweep inline-flex items-center justify-center gap-2 bg-transparent text-[var(--fg)] border border-[var(--line-strong)] px-6 py-3.5 text-xs font-bold uppercase tracking-[0.1em] focus-visible:outline-2 focus-visible:outline-[var(--acc)]";
 
   return (

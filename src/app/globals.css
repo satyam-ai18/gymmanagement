@@ -5,8 +5,6 @@
   --fg: #f2f0ea;
   --mut: #9a9aa0;
   --acc: #c6ff3d;
-  --a1: #ff7a1a;
-  --a2: #8b5cf6;
   --acc-fg: #0b0b0c;
   --line: rgba(242, 240, 234, 0.16);
   --line-strong: rgba(242, 240, 234, 0.34);
@@ -43,42 +41,6 @@ body {
   font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
   overflow-x: hidden;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 55% at 85% 15%, color-mix(in srgb, var(--a1) 34%, transparent), transparent),
-    radial-gradient(55% 60% at 8% 85%, color-mix(in srgb, var(--a2) 30%, transparent), transparent);
-}
-
-.grad-text {
-  background: linear-gradient(90deg, var(--a1), var(--a2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.btn-grad {
-  background: linear-gradient(90deg, var(--a1), var(--a2));
-  border-color: transparent;
-  color: var(--acc-fg);
-}
-
-@media (prefers-color-scheme: light) {
-  .grad-text {
-    background: none;
-    -webkit-text-fill-color: var(--acc);
-  }
-  .btn-grad {
-    background: var(--acc);
-    border-color: var(--acc);
-    color: var(--acc-fg);
-  }
 }
 
 .tabular-nums {

@@ -239,7 +239,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={blockBase}>
             <div className="hud-mono">{"// GYMOS — easy software to run any gym"}</div>
             <h1 className="mt-[14px] mb-[20px] text-[clamp(40px,5.4vw,84px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Open an account. <em className="not-italic grad-text">Run your whole gym.</em>
+              Open an account. <em className="not-italic text-[var(--acc)]">Run your whole gym.</em>
             </h1>
             <p className="text-[clamp(16px,1.35vw,19px)] leading-[1.6] text-[var(--mut)] mb-[28px] max-w-[520px]">
               Make your account, add your gym’s details, and start. Members, payments, trainers,
@@ -265,7 +265,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={`${blockBase} min-[801px]:ml-auto`}>
             <div className="hud-mono">L04 // The problem</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Notebooks and Excel <em className="not-italic grad-text">can’t run a gym.</em>
+              Notebooks and Excel <em className="not-italic text-[var(--acc)]">can’t run a gym.</em>
             </h2>
             <div className="mt-2">
               {PROBLEM_ITEMS.map((item, idx) => (
@@ -293,7 +293,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={blockBase}>
             <div className="hud-mono">L02 // How it works</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Three steps. <em className="not-italic grad-text">Your gym is live.</em>
+              Three steps. <em className="not-italic text-[var(--acc)]">Your gym is live.</em>
             </h2>
             <div className="mt-2">
               {HOW_IT_WORKS_ITEMS.map((item, idx) => (
@@ -321,7 +321,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={`${blockBase} min-[801px]:ml-auto`}>
             <div className="hud-mono">L01 // What you get</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Everything a gym <em className="not-italic grad-text">needs.</em>
+              Everything a gym <em className="not-italic text-[var(--acc)]">needs.</em>
             </h2>
             <div className="mt-2">
               {FEATURE_ITEMS.map((item, idx) => (
@@ -349,7 +349,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={blockBase}>
             <div className="hud-mono">GR // Built for the whole gym</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Useful for <em className="not-italic grad-text">everyone</em> inside.
+              Useful for <em className="not-italic text-[var(--acc)]">everyone</em> inside.
             </h2>
             <div className="mt-2">
               {WHO_ITEMS.map((item, idx) => (
@@ -377,7 +377,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={`${blockBase} min-[801px]:ml-auto`}>
             <div className="hud-mono">FL // Launch</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Open your <em className="not-italic grad-text">floor.</em>
+              Open your <em className="not-italic text-[var(--acc)]">floor.</em>
             </h2>
             <p className="text-[clamp(16px,1.35vw,19px)] leading-[1.6] text-[var(--mut)] mb-[28px] max-w-[520px]">
               Make your gym’s account and start today. Your data stays private and safe.
