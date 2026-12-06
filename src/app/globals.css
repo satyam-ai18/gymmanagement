@@ -174,3 +174,34 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--acc);
 }
+
+/* Public sub-pages & FAQ details styling from gymos-3d-v7 */
+.forge-details {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.forge-details:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.forge-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 18px;
+  list-style: none;
+}
+.forge-details summary::-webkit-details-marker {
+  display: none;
+}
+.forge-details summary::after {
+  content: "+";
+  float: right;
+  color: var(--acc);
+}
+.forge-details[open] summary::after {
+  content: "–";
+}
+.forge-details p {
+  color: var(--mut);
+  line-height: 1.6;
+  margin: 10px 0 0;
+}

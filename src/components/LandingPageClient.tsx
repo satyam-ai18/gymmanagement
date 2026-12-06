@@ -1,19 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-
-const CONTACT_CONFIG = {
-  email: "hello@gymos.in",
-  phone: "+91 00000 00000",
-  phoneHref: "tel:+910000000000",
-  whatsappUrl: "https://wa.me/910000000000",
-  instagramLabel: "Instagram @gymos",
-  instagramUrl: "https://instagram.com/gymos",
-  address: "Your city, India",
-};
+import { PublicHeader, PublicFooter } from "@/components/ui/PublicChrome";
 
 const FLOORS = [
   { code: "RF", name: "Home" },
@@ -102,6 +92,7 @@ const WHO_ITEMS = [
 
 export default function LandingPageClient({ isAuthenticated }: { isAuthenticated: boolean }) {
   const [activeFloor, setActiveFloor] = useState(0);
+  void isAuthenticated;
 
   const scrollToFloor = (idx: number) => {
     const secs = document.querySelectorAll<HTMLElement>("section[data-floor]");
@@ -141,54 +132,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
 
   return (
     <div className="relative text-[var(--fg)]">
-      {/* Top Fixed Header */}
-      <header
-        className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-4 px-[28px] py-[14px] whitespace-nowrap"
-        style={{ background: "linear-gradient(var(--bg), transparent)" }}
-      >
-        <Link
-          href="/"
-          className="flex items-center gap-3 whitespace-nowrap font-bold tracking-[0.2em] text-xs uppercase text-[var(--fg)]"
-        >
-          <span>GYMOS</span>
-          <span className="hud-mono border border-[var(--line)] px-[9px] py-[5px] max-[800px]:hidden">
-            Multi-gym SaaS
-          </span>
-        </Link>
-
-        <nav className="flex items-center gap-[26px] whitespace-nowrap hud-mono" aria-label="Primary navigation">
-          <button
-            type="button"
-            onClick={() => scrollToFloor(0)}
-            className="text-[var(--mut)] hover:text-[var(--fg)] transition-colors cursor-pointer max-[900px]:hidden"
-          >
-            Home
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToFloor(2)}
-            className="text-[var(--mut)] hover:text-[var(--fg)] transition-colors cursor-pointer max-[900px]:hidden"
-          >
-            How it works
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToFloor(3)}
-            className="text-[var(--mut)] hover:text-[var(--fg)] transition-colors cursor-pointer max-[900px]:hidden"
-          >
-            Features
-          </button>
-          <Link href="/login" className="text-[var(--mut)] hover:text-[var(--fg)] transition-colors">
-            Sign in
-          </Link>
-          <Link
-            href={isAuthenticated ? "/dashboard" : "/register"}
-            className="text-[var(--acc)] border border-[var(--acc)] px-[14px] py-[9px] hover:bg-[var(--acc)] hover:text-[var(--acc-fg)] transition-colors"
-          >
-            {isAuthenticated ? "Workspace" : "Open account"}
-          </Link>
-        </nav>
-      </header>
+      <PublicHeader />
 
       {/* Left Floor Indicator */}
       <aside
@@ -395,98 +339,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
         </section>
       </main>
 
-      {/* Reference v6 Footer */}
-      <footer
-        id="ft"
-        className="relative z-10 border-t border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] backdrop-blur-[14px] px-[20px] py-[40px] pb-[28px] min-[801px]:pt-[56px] min-[801px]:pr-[56px] min-[801px]:pb-[32px] min-[801px]:pl-[190px]"
-      >
-        <div className="grid grid-cols-1 min-[801px]:grid-cols-[1.4fr_1fr_1.2fr] gap-[28px] min-[801px]:gap-[40px] max-w-[1000px]">
-          <div>
-            <div className="font-bold tracking-[0.2em] text-xs uppercase text-[var(--fg)]">
-              GYMOS
-            </div>
-            <p className="mt-3 text-[var(--mut)] text-sm leading-[1.6] max-w-[320px]">
-              Easy software to run any gym. Members, payments, trainers, attendance and a
-              leaderboard in one place.
-            </p>
-          </div>
-
-          <div>
-            <h4 className="hud-mono mb-[14px]">Quick links</h4>
-            <button
-              type="button"
-              onClick={() => scrollToFloor(3)}
-              className="block text-left text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm cursor-pointer"
-            >
-              Features
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToFloor(2)}
-              className="block text-left text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm cursor-pointer"
-            >
-              How it works
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToFloor(4)}
-              className="block text-left text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm cursor-pointer"
-            >
-              Who it’s for
-            </button>
-            <Link
-              href="/register"
-              className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
-            >
-              Open your gym account
-            </Link>
-            <Link
-              href="/login"
-              className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
-            >
-              Sign in
-            </Link>
-          </div>
-
-          <div>
-            <h4 className="hud-mono mb-[14px]">Contact us</h4>
-            <a
-              href={`mailto:${CONTACT_CONFIG.email}`}
-              className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
-            >
-              {CONTACT_CONFIG.email}
-            </a>
-            <a
-              href={CONTACT_CONFIG.phoneHref}
-              className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
-            >
-              {CONTACT_CONFIG.phone}
-            </a>
-            <a
-              href={CONTACT_CONFIG.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
-            >
-              WhatsApp us
-            </a>
-            <a
-              href={CONTACT_CONFIG.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
-            >
-              {CONTACT_CONFIG.instagramLabel}
-            </a>
-            <p className="mt-2 text-[var(--mut)] text-sm">{CONTACT_CONFIG.address}</p>
-          </div>
-        </div>
-
-        <div className="mt-[40px] pt-[18px] border-t border-[var(--line)] flex justify-between gap-3 flex-wrap max-w-[1000px] hud-mono">
-          <span>© 2026 GYMOS. All rights reserved.</span>
-          <span>Privacy · Terms</span>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }
