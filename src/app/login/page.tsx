@@ -90,13 +90,15 @@ export default function LoginPage() {
               {loading ? "Signing in..." : "Sign in"}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
-            <button
-              type="button"
-              onClick={fillDemo}
-              className="inline-flex items-center gap-2 bg-transparent text-[var(--fg)] border border-[var(--line)] hover:border-[var(--fg)] px-[22px] py-[14px] text-[13px] font-bold uppercase tracking-[0.1em] cursor-pointer"
-            >
-              Fill Demo Admin
-            </button>
+            {process.env.NODE_ENV !== "production" && (
+              <button
+                type="button"
+                onClick={fillDemo}
+                className="inline-flex items-center gap-2 bg-transparent text-[var(--fg)] border border-[var(--line)] hover:border-[var(--fg)] px-[22px] py-[14px] text-[13px] font-bold uppercase tracking-[0.1em] cursor-pointer"
+              >
+                Fill Demo Admin
+              </button>
+            )}
           </div>
         </form>
 

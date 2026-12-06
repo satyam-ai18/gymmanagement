@@ -23,6 +23,8 @@ import {
   Package,
   Bell,
   Plus,
+  Building2,
+  UserCheck,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { SessionUser } from "@/lib/auth";
@@ -32,6 +34,7 @@ const NAV_GROUPS = [
     label: "Core operations",
     items: [
       { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+      { href: "/dashboard/gym-profile", label: "Gym profile", icon: Building2 },
       { href: "/dashboard/members", label: "Members", icon: Users },
       { href: "/dashboard/plans", label: "Plans", icon: Award },
       { href: "/dashboard/attendance", label: "Attendance", icon: CalendarCheck },
@@ -42,6 +45,7 @@ const NAV_GROUPS = [
     label: "Coaching",
     items: [
       { href: "/dashboard/trainers", label: "Trainers", icon: UserCog },
+      { href: "/dashboard/staff", label: "Staff", icon: UserCheck },
       { href: "/dashboard/workouts", label: "Workouts", icon: Dumbbell },
       { href: "/dashboard/diets", label: "Diets", icon: Utensils },
     ],

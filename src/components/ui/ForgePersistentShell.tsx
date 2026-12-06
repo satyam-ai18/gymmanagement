@@ -13,7 +13,9 @@ const ForgeSceneCanvas = dynamic(() => import("@/components/three/ForgeSceneCanv
 
 export function ForgePersistentShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isDashboard = pathname?.startsWith("/dashboard") ?? false;
+  const isDashboard =
+    (pathname?.startsWith("/dashboard") ?? false) ||
+    (pathname?.startsWith("/superadmin") ?? false);
   const isHome = pathname === "/";
 
   const [mounted, setMounted] = useState(false);
