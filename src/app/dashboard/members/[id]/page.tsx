@@ -101,16 +101,16 @@ export default function MemberProfilePage({
   }
 
   if (loading) {
-    return <div className="h-64 rounded-lg bg-[#111318] border border-[#1F222A] animate-pulse" />;
+    return <div className="h-64 rounded-lg glass-card animate-pulse" />;
   }
 
   if (!data?.member) {
     return (
       <div className="space-y-4">
-        <Link href="/dashboard/members" className="text-xs text-zinc-400 hover:text-zinc-200">
+        <Link href="/dashboard/members" className="text-xs text-[var(--mut)] hover:text-[var(--fg)]">
           ← Back to Member Directory
         </Link>
-        <div className="rounded-lg bg-[#111318] border border-[#1F222A] p-6 text-sm text-zinc-400">
+        <div className="rounded-lg glass-card p-6 text-sm text-[var(--mut)]">
           Member not found.
         </div>
       </div>
@@ -124,7 +124,7 @@ export default function MemberProfilePage({
       <div className="flex items-center gap-2">
         <Link
           href="/dashboard/members"
-          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+          className="inline-flex items-center gap-1.5 text-xs text-[var(--mut)] hover:text-[var(--fg)]"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Directory
@@ -139,7 +139,7 @@ export default function MemberProfilePage({
             <StatusBadge status={member.status} />
             <button
               onClick={quickCheckIn}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--acc)] hover:brightness-105 text-[var(--acc-fg)] text-xs font-semibold cursor-pointer"
             >
               <UserCheck className="w-3.5 h-3.5" />
               Check In Now
@@ -156,61 +156,61 @@ export default function MemberProfilePage({
 
       {/* Profile Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="rounded-lg bg-[#111318] border border-[#1F222A] p-4 space-y-2.5">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+        <div className="rounded-lg glass-card p-4 space-y-2.5">
+          <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--mut)]">
             Contact Details
           </h2>
           <div className="space-y-1.5 text-[13px]">
-            <p className="flex items-center gap-2 text-zinc-200">
-              <Mail className="w-3.5 h-3.5 text-zinc-500" />
+            <p className="flex items-center gap-2 text-[var(--fg)]">
+              <Mail className="w-3.5 h-3.5 text-[var(--mut)]" />
               {member.email}
             </p>
-            <p className="flex items-center gap-2 text-zinc-200 tabular-nums">
-              <Phone className="w-3.5 h-3.5 text-zinc-500" />
+            <p className="flex items-center gap-2 text-[var(--fg)] tabular-nums">
+              <Phone className="w-3.5 h-3.5 text-[var(--mut)]" />
               {member.phone}
             </p>
           </div>
         </div>
 
-        <div className="rounded-lg bg-[#111318] border border-[#1F222A] p-4 space-y-2.5">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+        <div className="rounded-lg glass-card p-4 space-y-2.5">
+          <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--mut)]">
             Membership Plan
           </h2>
           <div className="space-y-1.5 text-[13px]">
-            <p className="flex items-center gap-2 text-zinc-100 font-medium">
-              <Award className="w-3.5 h-3.5 text-emerald-400" />
+            <p className="flex items-center gap-2 text-[var(--fg)] font-medium">
+              <Award className="w-3.5 h-3.5 text-[var(--acc)]" />
               {member.plan_name || "Unassigned"}
             </p>
-            <p className="text-xs text-zinc-400 font-mono">
+            <p className="text-xs text-[var(--mut)] font-mono">
               Joined: {member.join_date.slice(0, 10)}
             </p>
           </div>
         </div>
 
-        <div className="rounded-lg bg-[#111318] border border-[#1F222A] p-4 space-y-2.5">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+        <div className="rounded-lg glass-card p-4 space-y-2.5">
+          <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--mut)]">
             Validity &amp; Visits
           </h2>
           <div className="space-y-1.5 text-[13px]">
-            <p className="flex items-center gap-2 text-zinc-200 font-mono">
-              <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+            <p className="flex items-center gap-2 text-[var(--fg)] font-mono">
+              <Calendar className="w-3.5 h-3.5 text-[var(--mut)]" />
               Expires: {member.expiry_date.slice(0, 10)}
             </p>
-            <p className="text-xs text-zinc-400">{attendance.length} recorded visits</p>
+            <p className="text-xs text-[var(--mut)]">{attendance.length} recorded visits</p>
           </div>
         </div>
       </div>
 
       {/* Coaching Assignments (Trainer, Workout, Diet) */}
-      <div className="rounded-lg bg-[#111318] border border-[#1F222A] p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="rounded-lg glass-card p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+          <label className="text-[11px] font-medium uppercase tracking-wider text-[var(--mut)]">
             Assigned Trainer
           </label>
           <select
             value={member.trainer_id ?? ""}
             onChange={(e) => assignPlan("trainer_id", e.target.value)}
-            className="mt-1.5 w-full bg-[#0B0C0F] border border-[#232732] rounded-md px-3 py-1.5 text-[13px] text-zinc-100"
+            className="mt-1.5 w-full bg-transparent border border-[var(--line)] rounded-md px-3 py-1.5 text-[13px] text-[var(--fg)]"
           >
             <option value="">Unassigned</option>
             {trainers.map((t) => (
@@ -221,13 +221,13 @@ export default function MemberProfilePage({
           </select>
         </div>
         <div>
-          <label className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+          <label className="text-[11px] font-medium uppercase tracking-wider text-[var(--mut)]">
             Workout Plan
           </label>
           <select
             value={member.workout_plan_id ?? ""}
             onChange={(e) => assignPlan("workout_plan_id", e.target.value)}
-            className="mt-1.5 w-full bg-[#0B0C0F] border border-[#232732] rounded-md px-3 py-1.5 text-[13px] text-zinc-100"
+            className="mt-1.5 w-full bg-transparent border border-[var(--line)] rounded-md px-3 py-1.5 text-[13px] text-[var(--fg)]"
           >
             <option value="">Unassigned</option>
             {workouts.map((w) => (
@@ -238,13 +238,13 @@ export default function MemberProfilePage({
           </select>
         </div>
         <div>
-          <label className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+          <label className="text-[11px] font-medium uppercase tracking-wider text-[var(--mut)]">
             Diet Plan
           </label>
           <select
             value={member.diet_plan_id ?? ""}
             onChange={(e) => assignPlan("diet_plan_id", e.target.value)}
-            className="mt-1.5 w-full bg-[#0B0C0F] border border-[#232732] rounded-md px-3 py-1.5 text-[13px] text-zinc-100"
+            className="mt-1.5 w-full bg-transparent border border-[var(--line)] rounded-md px-3 py-1.5 text-[13px] text-[var(--fg)]"
           >
             <option value="">Unassigned</option>
             {diets.map((d) => (
@@ -258,15 +258,15 @@ export default function MemberProfilePage({
 
       {/* Payment History & Attendance History */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-lg bg-[#111318] border border-[#1F222A] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#1F222A]">
-            <h2 className="text-sm font-medium text-zinc-200">Payment History</h2>
+        <div className="rounded-lg glass-card overflow-hidden">
+          <div className="px-4 py-3 border-b border-[var(--line)]">
+            <h2 className="text-sm font-medium text-[var(--fg)]">Payment History</h2>
           </div>
           {payments.length === 0 ? (
-            <p className="p-6 text-center text-xs text-zinc-500">No payments recorded.</p>
+            <p className="p-6 text-center text-xs text-[var(--mut)]">No payments recorded.</p>
           ) : (
             <table className="w-full text-left text-[13px]">
-              <thead className="bg-[#0F1116] border-b border-[#1F222A] text-[11px] uppercase text-zinc-500">
+              <thead className="bg-[#0F1116] border-b border-[var(--line)] text-[11px] uppercase text-[var(--mut)]">
                 <tr>
                   <th className="px-4 py-2">Ref</th>
                   <th className="px-4 py-2">Plan</th>
@@ -277,12 +277,12 @@ export default function MemberProfilePage({
               <tbody className="divide-y divide-[#1F222A]">
                 {payments.map((p) => (
                   <tr key={p.id}>
-                    <td className="px-4 py-2.5 font-mono text-xs text-zinc-400">{p.reference_code}</td>
+                    <td className="px-4 py-2.5 font-mono text-xs text-[var(--mut)]">{p.reference_code}</td>
                     <td className="px-4 py-2.5 text-zinc-300">{p.plan_name || "—"}</td>
-                    <td className="px-4 py-2.5 font-mono text-emerald-400 tabular-nums">
+                    <td className="px-4 py-2.5 font-mono text-[var(--acc)] tabular-nums">
                       ₹{Math.round(p.amount_cents / 100).toLocaleString("en-IN")}
                     </td>
-                    <td className="px-4 py-2.5 text-xs text-zinc-400">
+                    <td className="px-4 py-2.5 text-xs text-[var(--mut)]">
                       {new Date(p.paid_at).toLocaleDateString()}
                     </td>
                   </tr>
@@ -292,15 +292,15 @@ export default function MemberProfilePage({
           )}
         </div>
 
-        <div className="rounded-lg bg-[#111318] border border-[#1F222A] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#1F222A]">
-            <h2 className="text-sm font-medium text-zinc-200">Attendance History</h2>
+        <div className="rounded-lg glass-card overflow-hidden">
+          <div className="px-4 py-3 border-b border-[var(--line)]">
+            <h2 className="text-sm font-medium text-[var(--fg)]">Attendance History</h2>
           </div>
           {attendance.length === 0 ? (
-            <p className="p-6 text-center text-xs text-zinc-500">No check-ins recorded.</p>
+            <p className="p-6 text-center text-xs text-[var(--mut)]">No check-ins recorded.</p>
           ) : (
             <table className="w-full text-left text-[13px]">
-              <thead className="bg-[#0F1116] border-b border-[#1F222A] text-[11px] uppercase text-zinc-500">
+              <thead className="bg-[#0F1116] border-b border-[var(--line)] text-[11px] uppercase text-[var(--mut)]">
                 <tr>
                   <th className="px-4 py-2">Check-In</th>
                   <th className="px-4 py-2">Check-Out</th>
@@ -310,13 +310,13 @@ export default function MemberProfilePage({
               <tbody className="divide-y divide-[#1F222A]">
                 {attendance.map((a) => (
                   <tr key={a.id}>
-                    <td className="px-4 py-2.5 text-xs text-zinc-200">
+                    <td className="px-4 py-2.5 text-xs text-[var(--fg)]">
                       {new Date(a.check_in_at).toLocaleString()}
                     </td>
-                    <td className="px-4 py-2.5 text-xs text-zinc-400">
+                    <td className="px-4 py-2.5 text-xs text-[var(--mut)]">
                       {a.check_out_at ? new Date(a.check_out_at).toLocaleTimeString() : "Active"}
                     </td>
-                    <td className="px-4 py-2.5 uppercase text-[11px] font-mono text-zinc-400">
+                    <td className="px-4 py-2.5 uppercase text-[11px] font-mono text-[var(--mut)]">
                       {a.method}
                     </td>
                   </tr>
