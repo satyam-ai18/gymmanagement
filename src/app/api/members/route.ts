@@ -136,8 +136,8 @@ export async function POST(request: Request) {
     }>(
       `INSERT INTO members (
         gym_id, member_code, full_name, email, phone, gender, emergency_contact,
-        plan_id, status, join_date, expiry_date, notes
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'active', $9::date, $10::date, $11)
+        plan_id, status, join_date, expiry_date, notes, must_change_password
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'active', $9::date, $10::date, $11, TRUE)
       RETURNING id, member_code, full_name, email, phone, status, join_date::text, expiry_date::text`,
       [
         user.gymId,
@@ -156,7 +156,7 @@ export async function POST(request: Request) {
 
     const member = inserted.rows[0];
 
-    let memberLogin: { email: string; temporaryPassword: string } | null = null;
+    let memberLogin: { email: string; temporaryPassword: string; gymName: string } | null = null;
     const existingUser = await query<{ id: number }>(
       "SELECT id FROM users WHERE LOWER(email) = $1 LIMIT 1",
       [email]
@@ -169,7 +169,15 @@ export async function POST(request: Request) {
          VALUES ($1, $2, $3, 'member', $4, TRUE, $5)`,
         [data.full_name, email, pwHash, user.gymId, member.id]
       );
-      memberLogin = { email, temporaryPassword };
+      const gymRow = await query<{ name: string }>(
+        "SELECT name FROM gyms WHERE id = $1 LIMIT 1",
+        [user.gymId]
+      );
+      memberLogin = {
+        email,
+        temporaryPassword,
+        gymName: gymRow.rows[0]?.name || "Iron House Gym",
+      };
     }
 
     await query(

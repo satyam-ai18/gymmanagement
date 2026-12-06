@@ -9,18 +9,29 @@ import {
 } from "@/lib/auth";
 
 const changePasswordSchema = z.object({
-  new_password: z.string().min(6, "Password must be at least 6 characters").max(100),
+  new_password: z.string().min(8, "Use at least 8 characters.").max(100),
+  confirm_password: z.string().optional(),
 });
 
 export async function POST(request: Request) {
-  const { user, error } = await requireActiveGymAccount();
+  const { user, error } = await requireActiveGymAccount({ allowMustChangePassword: true });
   if (error) return error;
 
   const body = await request.json();
   const parsed = changePasswordSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Invalid password" },
+      { error: parsed.error.issues[0]?.message || "Use at least 8 characters." },
+      { status: 400 }
+    );
+  }
+
+  if (
+    parsed.data.confirm_password !== undefined &&
+    parsed.data.confirm_password !== parsed.data.new_password
+  ) {
+    return NextResponse.json(
+      { error: "The two passwords are different." },
       { status: 400 }
     );
   }
@@ -30,6 +41,13 @@ export async function POST(request: Request) {
     `UPDATE users SET password_hash = $1, must_change_password = FALSE WHERE id = $2 AND gym_id = $3`,
     [hash, user.id, user.gymId]
   );
+
+  if (user.memberId) {
+    await query(
+      `UPDATE members SET must_change_password = FALSE, updated_at = NOW() WHERE id = $1 AND gym_id = $2`,
+      [user.memberId, user.gymId]
+    );
+  }
 
   const updatedUser = { ...user, mustChangePassword: false };
   const token = await signSessionToken(updatedUser);

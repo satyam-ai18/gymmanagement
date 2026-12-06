@@ -77,7 +77,11 @@ export async function POST(request: Request) {
       if (parsed.data.lat === undefined || parsed.data.lng === undefined) {
         await logScan("QR_SCAN_LOCATION_REQUIRED", { type: qr.type });
         return NextResponse.json(
-          { error: "Location access required to verify you are at the gym (within 100m)." },
+          {
+            code: "too_far",
+            title: "Too far from the gym",
+            error: "Open this page again when you are at the gate.",
+          },
           { status: 403 }
         );
       }
@@ -90,7 +94,11 @@ export async function POST(request: Request) {
       if (dist > 100) {
         await logScan("QR_SCAN_OUTSIDE_GEOFENCE", { distanceMeters: Math.round(dist) });
         return NextResponse.json(
-          { error: `Move within 100m of the gym to scan (${Math.round(dist)}m away).` },
+          {
+            code: "too_far",
+            title: "Too far from the gym",
+            error: "Open this page again when you are at the gate.",
+          },
           { status: 403 }
         );
       }
@@ -186,7 +194,11 @@ export async function POST(request: Request) {
     if (!isPlanActive) {
       await logScan("QR_SCAN_PLAN_INACTIVE", { memberId: member.id, status: member.status });
       return NextResponse.json(
-        { error: "Your membership plan is not active. Please renew at the desk." },
+        {
+          code: "plan_expired",
+          title: "Plan expired",
+          error: "Please renew at the front desk to enter.",
+        },
         { status: 403 }
       );
     }
@@ -201,7 +213,11 @@ export async function POST(request: Request) {
       if (openVisit.rows.length > 0) {
         await logScan("MEMBER_QR_ALREADY_INSIDE", { memberId: member.id });
         return NextResponse.json(
-          { error: "Already inside. Scan EXIT QR when you leave." },
+          {
+            code: "already_inside",
+            title: "Already inside",
+            error: "Scan the EXIT QR when you leave.",
+          },
           { status: 409 }
         );
       }

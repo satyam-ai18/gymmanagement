@@ -54,7 +54,9 @@ export default function MembersPage() {
     name: string;
     email: string;
     temporaryPassword: string;
+    gymName: string;
   } | null>(null);
+  const [copyMsg, setCopyMsg] = useState("");
   const [toast, setToast] = useState("");
 
   // Add form state
@@ -136,10 +138,12 @@ export default function MembersPage() {
       }
       setShowAdd(false);
       if (data.memberLogin?.email && data.memberLogin?.temporaryPassword) {
+        setCopyMsg("");
         setCreatedLogin({
           name: fullName.trim() || data.member?.full_name || "Member",
           email: data.memberLogin.email,
           temporaryPassword: data.memberLogin.temporaryPassword,
+          gymName: data.memberLogin.gymName || "Iron House Gym",
         });
       }
       setFullName("");
@@ -620,40 +624,65 @@ export default function MembersPage() {
         open={Boolean(createdLogin)}
         onClose={() => setCreatedLogin(null)}
         title="Member Login Created"
-        subtitle="Share this once. The member must set a new password at first sign in."
+        subtitle="After adding a member, copy this invite and send it on WhatsApp or SMS."
       >
-        {createdLogin && (
-          <div className="space-y-3 text-sm">
-            <div className="rounded-md border border-[var(--line)] bg-white/[0.02] p-3 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-[var(--mut)]">Member</span>
-                <span className="font-medium text-[var(--fg)]">{createdLogin.name}</span>
+        {createdLogin && (() => {
+          const loginUrl =
+            typeof window !== "undefined" ? `${window.location.origin}/login` : "/login";
+          const inviteText = `Hi ${createdLogin.name}, welcome to ${createdLogin.gymName} 💪\nYour GYMOS account is ready.\n\nLink: ${loginUrl}\nEmail: ${createdLogin.email}\nTemporary password: ${createdLogin.temporaryPassword}\n\nSign in once and set your own password. Then you can see your plan, visits, workout and diet.`;
+          return (
+            <div className="space-y-3 text-sm">
+              <div className="rounded-md border border-[var(--line)] bg-white/[0.02] p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-[var(--mut)]">Login email</span>
+                  <code className="font-mono text-xs text-[var(--acc)] select-all">
+                    {createdLogin.email}
+                  </code>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-[var(--mut)]">Temporary password</span>
+                  <code className="font-mono text-xs px-2 py-0.5 rounded bg-black/40 border border-[var(--line)] text-white select-all">
+                    {createdLogin.temporaryPassword}
+                  </code>
+                </div>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-[var(--mut)]">Login email</span>
-                <code className="font-mono text-xs text-[var(--acc)] select-all">{createdLogin.email}</code>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-[var(--mut)]">Temporary password</span>
-                <code className="font-mono text-xs px-2 py-0.5 rounded bg-black/40 border border-[var(--line)] text-white select-all">
-                  {createdLogin.temporaryPassword}
-                </code>
+              <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed bg-white/[0.03] border border-[var(--line)] rounded-lg p-3.5 text-[var(--fg)] select-all">
+                {inviteText}
+              </pre>
+              <p className="text-xs text-amber-300">
+                This temporary password is shown only once and cannot be retrieved later.
+              </p>
+              <div className="pt-2 flex items-center justify-between gap-2 border-t border-[var(--line)]">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (navigator.clipboard) {
+                        navigator.clipboard
+                          .writeText(inviteText)
+                          .then(() => setCopyMsg("Copied"))
+                          .catch(() => setCopyMsg("Select the text and copy it"));
+                      } else {
+                        setCopyMsg("Select the text and copy it");
+                      }
+                    }}
+                    className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-[var(--line)] text-[var(--fg)] hover:border-[var(--fg)] cursor-pointer"
+                  >
+                    Copy message
+                  </button>
+                  {copyMsg && <span className="hud-mono text-[var(--acc)]">{copyMsg}</span>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCreatedLogin(null)}
+                  className="px-4 py-1.5 rounded-md text-xs font-semibold bg-[var(--acc)] text-[var(--acc-fg)] cursor-pointer"
+                >
+                  Done
+                </button>
               </div>
             </div>
-            <p className="text-xs text-amber-300">
-              This temporary password is shown only once and cannot be retrieved later.
-            </p>
-            <div className="pt-2 flex justify-end border-t border-[var(--line)]">
-              <button
-                type="button"
-                onClick={() => setCreatedLogin(null)}
-                className="px-4 py-1.5 rounded-md text-xs font-semibold bg-[var(--acc)] text-[var(--acc-fg)] cursor-pointer"
-              >
-                Done
-              </button>
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </Modal>
     </div>
   );

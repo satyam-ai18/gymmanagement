@@ -9,6 +9,7 @@ function ScanContent() {
   const tokenParam = searchParams.get("token") || "";
 
   const [manualToken, setManualToken] = useState(tokenParam);
+  const [statusIcon, setStatusIcon] = useState("");
   const [statusTitle, setStatusTitle] = useState("Ready to scan");
   const [statusDetail, setStatusDetail] = useState(
     tokenParam ? "Verifying gate QR token..." : "Open this page by scanning the gym ENTRY or EXIT QR."
@@ -20,6 +21,7 @@ function ScanContent() {
     if (!tok.trim()) return;
     setBusy(true);
     setStatusTone("neutral");
+    setStatusIcon("");
     setStatusTitle("Checking location & QR...");
     setStatusDetail("Please wait...");
 
@@ -43,24 +45,45 @@ function ScanContent() {
       const data = await res.json();
       if (!res.ok) {
         setStatusTone("bad");
-        setStatusTitle(res.status === 401 ? "Sign in required" : "Scan blocked");
-        setStatusDetail(data.error || "Could not verify QR.");
+        if (data.code === "plan_expired") {
+          setStatusIcon("!");
+          setStatusTitle("Plan expired");
+          setStatusDetail("Please renew at the front desk to enter.");
+        } else if (data.code === "already_inside") {
+          setStatusIcon("i");
+          setStatusTitle("Already inside");
+          setStatusDetail("Scan the EXIT QR when you leave.");
+        } else if (data.code === "too_far") {
+          setStatusIcon("📍");
+          setStatusTitle("Too far from the gym");
+          setStatusDetail("Open this page again when you are at the gate.");
+        } else {
+          setStatusIcon("!");
+          setStatusTitle(res.status === 401 ? "Sign in required" : "Scan blocked");
+          setStatusDetail(data.error || "Could not verify QR.");
+        }
         return;
       }
 
-      const timeStr = new Date(data.timestamp || Date.now()).toLocaleTimeString("en-IN", {
+      const timeStr = new Date(data.timestamp || Date.now()).toLocaleTimeString("en-US", {
         hour: "numeric",
         minute: "2-digit",
       });
       setStatusTone("ok");
-      setStatusTitle(data.action === "in" ? "✓ Checked in" : "✓ Checked out");
+      setStatusIcon("✓");
+      setStatusTitle(
+        data.action === "in"
+          ? `Welcome, ${data.name || "Member"}`
+          : `Goodbye, ${data.name || "Member"}`
+      );
       setStatusDetail(
         data.action === "in"
-          ? `Welcome ${data.name || ""} · ${timeStr}`
-          : `See you soon ${data.name || ""} · ${timeStr}`
+          ? `Checked in at ${timeStr}`
+          : `Checked out at ${timeStr}`
       );
     } catch {
       setStatusTone("bad");
+      setStatusIcon("!");
       setStatusTitle("Network error");
       setStatusDetail("Could not reach the gym server.");
     } finally {
@@ -85,16 +108,25 @@ function ScanContent() {
         </p>
 
         <div
-          className={`p-5 rounded-[12px] border text-center min-h-[104px] flex flex-col justify-center ${
+          className={`p-6 rounded-[14px] border text-center min-h-[124px] flex flex-col justify-center ${
             statusTone === "ok"
               ? "border-emerald-500/40 bg-emerald-500/10"
               : statusTone === "bad"
                 ? "border-orange-500/40 bg-orange-500/10"
-                : "border-[var(--line)]"
+                : "border-[var(--line)] bg-white/[0.03]"
           }`}
         >
+          {statusIcon && (
+            <i
+              className={`block text-[40px] not-italic leading-none mb-2 ${
+                statusTone === "ok" ? "text-emerald-400" : "text-orange-400"
+              }`}
+            >
+              {statusIcon}
+            </i>
+          )}
           <b
-            className={`block text-lg mb-1 ${
+            className={`block text-[22px] mb-1 ${
               statusTone === "ok"
                 ? "text-emerald-400"
                 : statusTone === "bad"

@@ -112,11 +112,14 @@ export async function requireTenantUser(): Promise<
     gym_id: number;
     member_id: number | null;
     must_change_password: boolean;
+    member_must_change_password: boolean | null;
     gym_status: string;
   }>(
-    `SELECT u.id, u.name, u.email, u.role, u.gym_id, u.member_id, u.must_change_password, g.status AS gym_status
+    `SELECT u.id, u.name, u.email, u.role, u.gym_id, u.member_id, u.must_change_password,
+            m.must_change_password AS member_must_change_password, g.status AS gym_status
      FROM users u
      JOIN gyms g ON g.id = u.gym_id
+     LEFT JOIN members m ON m.id = u.member_id AND m.gym_id = u.gym_id
      WHERE u.id = $1 AND u.gym_id = $2
      LIMIT 1`,
     [sessionUser.id, sessionUser.gymId]
@@ -137,6 +140,16 @@ export async function requireTenantUser(): Promise<
       error: NextResponse.json({ error: "Forbidden" }, { status: 403 }),
     };
   }
+  const mustChangePassword = Boolean(row.must_change_password || row.member_must_change_password);
+  if (mustChangePassword) {
+    return {
+      user: null,
+      error: NextResponse.json(
+        { error: "Password change required", redirectTo: "/change-password" },
+        { status: 403 }
+      ),
+    };
+  }
   return {
     user: {
       id: row.id,
@@ -145,13 +158,15 @@ export async function requireTenantUser(): Promise<
       role: row.role,
       gymId: row.gym_id,
       memberId: row.member_id,
-      mustChangePassword: row.must_change_password,
+      mustChangePassword,
     },
     error: null,
   };
 }
 
-export async function requireActiveGymAccount(): Promise<
+export async function requireActiveGymAccount(options?: {
+  allowMustChangePassword?: boolean;
+}): Promise<
   | { user: SessionUser; error: null }
   | { user: null; error: NextResponse }
 > {
@@ -167,11 +182,14 @@ export async function requireActiveGymAccount(): Promise<
     gym_id: number;
     member_id: number | null;
     must_change_password: boolean;
+    member_must_change_password: boolean | null;
     gym_status: string;
   }>(
-    `SELECT u.id, u.name, u.email, u.role, u.gym_id, u.member_id, u.must_change_password, g.status AS gym_status
+    `SELECT u.id, u.name, u.email, u.role, u.gym_id, u.member_id, u.must_change_password,
+            m.must_change_password AS member_must_change_password, g.status AS gym_status
      FROM users u
      JOIN gyms g ON g.id = u.gym_id
+     LEFT JOIN members m ON m.id = u.member_id AND m.gym_id = u.gym_id
      WHERE u.id = $1 AND u.gym_id = $2
      LIMIT 1`,
     [sessionUser.id, sessionUser.gymId]
@@ -186,6 +204,19 @@ export async function requireActiveGymAccount(): Promise<
       error: NextResponse.json({ error: "Forbidden: Gym account is not active" }, { status: 403 }),
     };
   }
+  const mustChangePassword = Boolean(row.must_change_password || row.member_must_change_password);
+  if (mustChangePassword && !options?.allowMustChangePassword) {
+    return {
+      user: null,
+      error: NextResponse.json(
+        {
+          error: "Password change required",
+          redirectTo: row.role === "member" ? "/member/set-password" : "/change-password",
+        },
+        { status: 403 }
+      ),
+    };
+  }
   return {
     user: {
       id: row.id,
@@ -194,7 +225,7 @@ export async function requireActiveGymAccount(): Promise<
       role: row.role,
       gymId: row.gym_id,
       memberId: row.member_id,
-      mustChangePassword: row.must_change_password,
+      mustChangePassword,
     },
     error: null,
   };

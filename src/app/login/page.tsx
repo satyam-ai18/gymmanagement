@@ -102,10 +102,15 @@ export default function LoginPage() {
           </div>
         </form>
 
-        <p className="hud-mono mt-4">
-          New gym?{" "}
-          <Link href="/register" className="text-[var(--acc)] hover:underline">
-            Launch a workspace
+        <p className="hud-mono mt-4 flex items-center justify-between gap-3 flex-wrap">
+          <span>
+            New gym?{" "}
+            <Link href="/register" className="text-[var(--acc)] hover:underline">
+              Launch a workspace
+            </Link>
+          </span>
+          <Link href="/forgot-password" className="text-[var(--acc)] hover:underline">
+            Forgot password?
           </Link>
         </p>
       </div>

@@ -12,7 +12,7 @@ export default async function DashboardLayout({
     redirect("/login");
   }
   if (user.mustChangePassword) {
-    redirect("/change-password");
+    redirect(user.role === "member" ? "/member/set-password" : "/change-password");
   }
   if (user.role === "member") {
     redirect("/member");

@@ -987,6 +987,35 @@ export async function ensureDbReady(): Promise<DbAdapter> {
         `);
       }
 
+      const mig6Check = await adapter.query<{ version: string }>(
+        "SELECT version FROM schema_migrations WHERE version = '006_member_access_and_password_reset' LIMIT 1"
+      );
+      if (mig6Check.rows.length === 0) {
+        await adapter.exec(`
+          BEGIN;
+
+          ALTER TABLE members ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE;
+
+          CREATE TABLE IF NOT EXISTS password_reset_tokens (
+            id SERIAL PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            gym_id INTEGER NOT NULL REFERENCES gyms(id) ON DELETE CASCADE,
+            token_hash VARCHAR(64) NOT NULL UNIQUE,
+            expires_at TIMESTAMPTZ NOT NULL,
+            used_at TIMESTAMPTZ,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+
+          CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_hash ON password_reset_tokens(token_hash);
+
+          INSERT INTO schema_migrations (version, name)
+          VALUES ('006_member_access_and_password_reset', 'members.must_change_password and single-use password_reset_tokens')
+          ON CONFLICT (version) DO NOTHING;
+
+          COMMIT;
+        `);
+      }
+
       await seedInitialData(adapter);
 
       // Ensure default super_admin owner exists (non-destructive if already present)
