@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   --bg: #0b0b0c;
   --fg: #f2f0ea;
   --mut: #9a9aa0;
@@ -16,6 +17,7 @@
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
+    color-scheme: light;
     --bg: #eeede8;
     --fg: #121212;
     --mut: #55555a;
@@ -45,6 +47,11 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+select option {
+  background-color: var(--bg);
+  color: var(--fg);
 }
 
 .hud-mono {
