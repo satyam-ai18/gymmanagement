@@ -14,39 +14,81 @@ const FLOORS = [
   { code: "FL", name: "Launch" },
 ];
 
-const CORE_MODULES = [
+const MANIFESTO_ITEMS = [
   {
     num: "01",
-    title: "Member CRM & Attendance",
-    detail: "Searchable directory, freeze/unfreeze controls and front-desk check-ins.",
+    title: "Your gym, your tenant",
+    detail: "Every club gets its own isolated workspace and settings.",
   },
   {
     num: "02",
-    title: "Trainers & Coaching",
-    detail: "Assign shifts, coaching capacity and active client allocations per gym.",
+    title: "Built for the whole team",
+    detail: "Admin, staff and trainer roles see only what they need.",
   },
   {
     num: "03",
-    title: "Workouts & Nutrition",
-    detail: "Custom training splits and macro-balanced diet plans.",
+    title: "Always in sync",
+    detail: "Expiries, dues and check-ins surface as alerts, in-app and on your phone.",
+  },
+];
+
+const MODULE_ITEMS = [
+  {
+    num: "01",
+    title: "Core Operations",
+    detail: "Overview, members, plans, attendance and payments.",
+  },
+  {
+    num: "02",
+    title: "Coaching & Programming",
+    detail: "Trainers, workout plans and diet plans, assigned per member.",
+  },
+  {
+    num: "03",
+    title: "Business & Inventory",
+    detail: "Equipment, enquiries, expenses and reports.",
   },
   {
     num: "04",
-    title: "Revenue, Plans & Receipts",
-    detail: "Track paid and pending invoices, expiry alerts, expenses and analytics.",
+    title: "Alerts & Web Push",
+    detail: "In-app notifications and PWA push for expiries and dues.",
   },
 ];
 
 const SCALE_ITEMS = [
-  { num: "01", title: "Multi-gym", detail: "Run several branches from one platform." },
-  { num: "02", title: "Private workspaces", detail: "Every club’s data stays isolated." },
-  { num: "03", title: "Real-time alerts", detail: "Expiries, dues and check-ins as they happen." },
+  {
+    num: "01",
+    title: "Tenant isolation",
+    detail: "Every table is scoped by gym_id and enforced with composite foreign keys.",
+  },
+  {
+    num: "02",
+    title: "Role-based access",
+    detail: "Admin, staff and trainer permissions on every API route.",
+  },
+  {
+    num: "03",
+    title: "Secure sessions",
+    detail: "HttpOnly JWT cookie, checked against an active gym on each request.",
+  },
 ];
 
-const ONBOARDING_STEPS = [
-  { num: "01", title: "Create your club", detail: "Name, branches and branding." },
-  { num: "02", title: "Add plans & trainers", detail: "Set pricing, shifts and capacity." },
-  { num: "03", title: "Invite members", detail: "Start check-ins and billing the same day." },
+const ONBOARDING_ITEMS = [
+  {
+    num: "01",
+    title: "Register your club",
+    detail: "Gym name, owner name, email and password.",
+  },
+  {
+    num: "02",
+    title: "Workspace is created",
+    detail: "A new tenant, default settings and your admin account.",
+  },
+  {
+    num: "03",
+    title: "Open the dashboard",
+    detail: "Enroll members, add plans and start check-ins.",
+  },
 ];
 
 export default function LandingPageClient({ isAuthenticated }: { isAuthenticated: boolean }) {
@@ -85,17 +127,20 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
 
   const sectionBase =
     "relative z-10 min-h-screen flex items-center pt-[96px] px-[20px] pb-[64px] min-[801px]:pt-[110px] min-[801px]:pr-[56px] min-[801px]:pb-[80px] min-[801px]:pl-[190px]";
-  const mobileScrim =
+  const blockBase =
     "w-full max-w-[600px] text-left max-[800px]:mt-[38vh] max-[800px]:p-[18px] max-[800px]:backdrop-blur-[7px] max-[800px]:bg-[color-mix(in_srgb,var(--bg)_66%,transparent)]";
 
   return (
     <div className="relative text-[var(--fg)]">
-      {/* Top Fixed Header: single line, 28px side padding, Sign in + Workspace never clipped */}
+      {/* Top Fixed Header */}
       <header
         className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-4 px-[28px] py-[14px] whitespace-nowrap"
         style={{ background: "linear-gradient(var(--bg), transparent)" }}
       >
-        <Link href="/" className="flex items-center gap-3 whitespace-nowrap font-bold tracking-[0.2em] text-xs uppercase text-[var(--fg)]">
+        <Link
+          href="/"
+          className="flex items-center gap-3 whitespace-nowrap font-bold tracking-[0.2em] text-xs uppercase text-[var(--fg)]"
+        >
           <span>GYMOS</span>
           <span className="hud-mono border border-[var(--line)] px-[9px] py-[5px] max-[800px]:hidden">
             Multi-gym SaaS
@@ -124,22 +169,19 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           >
             Onboarding
           </button>
-          <Link
-            href="/login"
-            className="text-[var(--mut)] hover:text-[var(--fg)] transition-colors"
-          >
+          <Link href="/login" className="text-[var(--mut)] hover:text-[var(--fg)] transition-colors">
             Sign in
           </Link>
           <Link
             href={isAuthenticated ? "/dashboard" : "/register"}
             className="text-[var(--acc)] border border-[var(--acc)] px-[14px] py-[9px] hover:bg-[var(--acc)] hover:text-[var(--acc-fg)] transition-colors"
           >
-            {isAuthenticated ? "Workspace" : "Workspace"}
+            {isAuthenticated ? "Workspace" : "Launch workspace"}
           </Link>
         </nav>
       </header>
 
-      {/* Left Floor Indicator: small dots, only active (or hovered) floor shows label */}
+      {/* Left Floor Indicator */}
       <aside
         className="fixed left-[28px] top-1/2 -translate-y-1/2 z-20 flex flex-col gap-[16px] hud-mono max-[800px]:hidden"
         aria-label="Floor indicator"
@@ -174,7 +216,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
         })}
       </aside>
 
-      {/* Single Bottom-Left Floor Counter */}
+      {/* Bottom-Left Floor Counter */}
       <div
         className="fixed left-[28px] bottom-[18px] z-20 pointer-events-none hud-mono"
         aria-hidden="true"
@@ -183,20 +225,20 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
       </div>
 
       <main>
-        {/* Floor 0: Text Left / 3D Barbell Right */}
+        {/* Floor 0: RF // Home */}
         <section data-floor="0" className={sectionBase}>
-          <div className={mobileScrim}>
+          <div className={blockBase}>
             <div className="hud-mono">{"// Multi-tenant gym OS — any club, private workspace"}</div>
             <h1 className="mt-[14px] mb-[20px] text-[clamp(40px,5.4vw,84px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
               Train <em className="not-italic text-[var(--acc)]">inside</em> your own floor.
             </h1>
             <p className="text-[clamp(16px,1.35vw,19px)] leading-[1.6] text-[var(--mut)] mb-[28px] max-w-[520px]">
-              Built for every fitness club, PT studio and strength box. Launch your own isolated
-              workspace for members, trainers, plans, attendance, billing and real-time alerts.
+              Launch an isolated workspace for your club: members, trainers, plans, attendance,
+              billing and real-time alerts, all under one login.
             </p>
             <div className="flex flex-wrap gap-[12px]">
-              <MagneticButton href={isAuthenticated ? "/dashboard" : "/register"} variant="primary">
-                {isAuthenticated ? "Open my dashboard" : "Launch your gym"}
+              <MagneticButton href="/register" variant="primary">
+                Launch new gym workspace
                 <ArrowRight className="w-3.5 h-3.5" />
               </MagneticButton>
               <MagneticButton href="/login" variant="outline">
@@ -206,40 +248,28 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           </div>
         </section>
 
-        {/* Floor 1: Text Right (left-aligned inside) / 3D Dumbbell Rack Left */}
+        {/* Floor 1: L04 // Manifesto (Right) */}
         <section data-floor="1" className={sectionBase}>
-          <div className={`${mobileScrim} min-[801px]:ml-auto`}>
+          <div className={`${blockBase} min-[801px]:ml-auto`}>
             <div className="hud-mono">L04 // Manifesto</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
               One platform. Every <em className="not-italic text-[var(--acc)]">floor</em> of your
               gym.
             </h2>
-            <p className="text-[clamp(16px,1.35vw,19px)] leading-[1.6] text-[var(--mut)] max-w-[520px]">
-              From the front desk to the trainer floor to billing, every club runs in its own
-              private workspace, with its own members, staff and numbers.
-            </p>
-          </div>
-        </section>
-
-        {/* Floor 2: Text Left / 3D Kettlebells Right */}
-        <section data-floor="2" className={sectionBase}>
-          <div className={mobileScrim}>
-            <div className="hud-mono">L02 // Core modules</div>
-            <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Built for <em className="not-italic text-[var(--acc)]">daily ops.</em>
-            </h2>
             <div className="mt-2">
-              {CORE_MODULES.map((m, idx) => (
+              {MANIFESTO_ITEMS.map((item, idx) => (
                 <div
-                  key={m.num}
+                  key={item.num}
                   className={`grid grid-cols-[44px_1fr] py-[18px] border-t border-[var(--line)] ${
-                    idx === CORE_MODULES.length - 1 ? "border-b" : ""
+                    idx === MANIFESTO_ITEMS.length - 1 ? "border-b" : ""
                   }`}
                 >
-                  <span className="hud-mono pt-1">{m.num}</span>
+                  <span className="hud-mono pt-1">{item.num}</span>
                   <span>
-                    <h3 className="text-[clamp(19px,1.8vw,24px)] font-semibold mb-1.5">{m.title}</h3>
-                    <p className="text-[15px] leading-[1.5] text-[var(--mut)]">{m.detail}</p>
+                    <h3 className="text-[clamp(19px,1.8vw,24px)] font-semibold mb-1.5">
+                      {item.title}
+                    </h3>
+                    <p className="text-[15px] leading-[1.5] text-[var(--mut)]">{item.detail}</p>
                   </span>
                 </div>
               ))}
@@ -247,12 +277,40 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           </div>
         </section>
 
-        {/* Floor 3: Text Right (left-aligned inside) / 3D Plate Stack Left */}
+        {/* Floor 2: L02 // Modules (Left) */}
+        <section data-floor="2" className={sectionBase}>
+          <div className={blockBase}>
+            <div className="hud-mono">L02 // Core modules</div>
+            <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
+              Built for <em className="not-italic text-[var(--acc)]">daily ops.</em>
+            </h2>
+            <div className="mt-2">
+              {MODULE_ITEMS.map((item, idx) => (
+                <div
+                  key={item.num}
+                  className={`grid grid-cols-[44px_1fr] py-[18px] border-t border-[var(--line)] ${
+                    idx === MODULE_ITEMS.length - 1 ? "border-b" : ""
+                  }`}
+                >
+                  <span className="hud-mono pt-1">{item.num}</span>
+                  <span>
+                    <h3 className="text-[clamp(19px,1.8vw,24px)] font-semibold mb-1.5">
+                      {item.title}
+                    </h3>
+                    <p className="text-[15px] leading-[1.5] text-[var(--mut)]">{item.detail}</p>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Floor 3: L01 // Scale (Right) */}
         <section data-floor="3" className={sectionBase}>
-          <div className={`${mobileScrim} min-[801px]:ml-auto`}>
+          <div className={`${blockBase} min-[801px]:ml-auto`}>
             <div className="hud-mono">L01 // Scale</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              From one club to <em className="not-italic text-[var(--acc)]">many.</em>
+              Isolated by <em className="not-italic text-[var(--acc)]">design.</em>
             </h2>
             <div className="mt-2">
               {SCALE_ITEMS.map((item, idx) => (
@@ -275,27 +333,27 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           </div>
         </section>
 
-        {/* Floor 4: Text Left / 3D Bench Right */}
+        {/* Floor 4: GR // Onboarding (Left) */}
         <section data-floor="4" className={sectionBase}>
-          <div className={mobileScrim}>
+          <div className={blockBase}>
             <div className="hud-mono">GR // Onboarding</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
               Live in <em className="not-italic text-[var(--acc)]">three steps.</em>
             </h2>
             <div className="mt-2">
-              {ONBOARDING_STEPS.map((step, idx) => (
+              {ONBOARDING_ITEMS.map((item, idx) => (
                 <div
-                  key={step.num}
+                  key={item.num}
                   className={`grid grid-cols-[44px_1fr] py-[18px] border-t border-[var(--line)] ${
-                    idx === ONBOARDING_STEPS.length - 1 ? "border-b" : ""
+                    idx === ONBOARDING_ITEMS.length - 1 ? "border-b" : ""
                   }`}
                 >
-                  <span className="hud-mono pt-1">{step.num}</span>
+                  <span className="hud-mono pt-1">{item.num}</span>
                   <span>
                     <h3 className="text-[clamp(19px,1.8vw,24px)] font-semibold mb-1.5">
-                      {step.title}
+                      {item.title}
                     </h3>
-                    <p className="text-[15px] leading-[1.5] text-[var(--mut)]">{step.detail}</p>
+                    <p className="text-[15px] leading-[1.5] text-[var(--mut)]">{item.detail}</p>
                   </span>
                 </div>
               ))}
@@ -303,92 +361,28 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           </div>
         </section>
 
-        {/* Floor 5: Text Right (left-aligned inside) / 3D Accent Barbell Left */}
+        {/* Floor 5: FL // Launch (Right) */}
         <section data-floor="5" className={sectionBase}>
-          <div className={`${mobileScrim} min-[801px]:ml-auto`}>
+          <div className={`${blockBase} min-[801px]:ml-auto`}>
             <div className="hud-mono">FL // Launch</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
               Open your <em className="not-italic text-[var(--acc)]">floor.</em>
             </h2>
             <p className="text-[clamp(16px,1.35vw,19px)] leading-[1.6] text-[var(--mut)] mb-[28px] max-w-[520px]">
-              Start your private workspace, or sign in to the club you already run.
+              Start a private workspace for your club, or sign in to the one you already run.
             </p>
             <div className="flex flex-wrap gap-[12px]">
-              <MagneticButton href={isAuthenticated ? "/dashboard" : "/register"} variant="primary">
-                {isAuthenticated ? "Open my dashboard" : "Create gym workspace"}
+              <MagneticButton href="/register" variant="primary">
+                Launch new gym workspace
                 <ArrowRight className="w-3.5 h-3.5" />
               </MagneticButton>
               <MagneticButton href="/login" variant="outline">
-                Sign in
+                Sign in to existing club
               </MagneticButton>
             </div>
           </div>
         </section>
       </main>
-
-      {/* Clean Hairline Footer */}
-      <footer className="relative z-10 border-t border-[var(--line)] px-[20px] min-[801px]:pl-[190px] min-[801px]:pr-[56px] py-10">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-xs">
-          <div className="space-y-2">
-            <div className="font-bold tracking-[0.2em] uppercase">GYMOS</div>
-            <p className="text-[var(--mut)] leading-relaxed max-w-xs">
-              Multi-tenant gym management for independent fitness clubs, studios, and strength boxes.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <div className="hud-mono text-[var(--fg)]">Platform</div>
-            <ul className="space-y-1.5 text-[var(--mut)]">
-              <li>
-                <Link href="/dashboard/members" className="hover:text-[var(--acc)]">
-                  Members &amp; Check-ins
-                </Link>
-              </li>
-              <li>
-                <Link href="/dashboard/plans" className="hover:text-[var(--acc)]">
-                  Plans &amp; Billing
-                </Link>
-              </li>
-              <li>
-                <Link href="/dashboard/trainers" className="hover:text-[var(--acc)]">
-                  Trainers &amp; Workouts
-                </Link>
-              </li>
-              <li>
-                <Link href="/dashboard/reports" className="hover:text-[var(--acc)]">
-                  Revenue Analytics
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="space-y-2">
-            <div className="hud-mono text-[var(--fg)]">Access</div>
-            <ul className="space-y-1.5 text-[var(--mut)]">
-              <li>
-                <Link href="/register" className="hover:text-[var(--acc)]">
-                  Create Gym Workspace
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="hover:text-[var(--acc)]">
-                  Sign in
-                </Link>
-              </li>
-              <li>
-                <Link href="/dashboard" className="hover:text-[var(--acc)]">
-                  Dashboard
-                </Link>
-              </li>
-              <li>
-                <Link href="/dashboard/notifications" className="hover:text-[var(--acc)]">
-                  Web Push Alerts
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

@@ -29,11 +29,11 @@ import type { SessionUser } from "@/lib/auth";
 
 const NAV_GROUPS = [
   {
-    label: "Core",
+    label: "Core operations",
     items: [
       { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
       { href: "/dashboard/members", label: "Members", icon: Users },
-      { href: "/dashboard/plans", label: "Membership Plans", icon: Award },
+      { href: "/dashboard/plans", label: "Plans", icon: Award },
       { href: "/dashboard/attendance", label: "Attendance", icon: CalendarCheck },
       { href: "/dashboard/payments", label: "Payments", icon: CreditCard },
     ],
@@ -42,18 +42,23 @@ const NAV_GROUPS = [
     label: "Coaching",
     items: [
       { href: "/dashboard/trainers", label: "Trainers", icon: UserCog },
-      { href: "/dashboard/workouts", label: "Workout Plans", icon: Dumbbell },
-      { href: "/dashboard/diets", label: "Diet Plans", icon: Utensils },
+      { href: "/dashboard/workouts", label: "Workouts", icon: Dumbbell },
+      { href: "/dashboard/diets", label: "Diets", icon: Utensils },
     ],
   },
   {
     label: "Business",
     items: [
       { href: "/dashboard/equipment", label: "Equipment", icon: Package },
-      { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
       { href: "/dashboard/enquiries", label: "Enquiries", icon: MessageSquarePlus },
       { href: "/dashboard/expenses", label: "Expenses", icon: ReceiptText },
       { href: "/dashboard/reports", label: "Reports", icon: BarChart3 },
+    ],
+  },
+  {
+    label: "Alerts",
+    items: [
+      { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
       { href: "/dashboard/settings", label: "Settings", icon: Settings },
     ],
   },
@@ -110,8 +115,8 @@ export default function DashboardShell({
     <div className="min-h-screen text-[var(--fg)] flex relative">
       {/* Desktop Collapsible Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col border-r border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_84%,transparent)] backdrop-blur-md transition-all duration-200 shrink-0 ${
-          collapsed ? "w-16" : "w-60"
+        className={`hidden lg:flex flex-col border-r border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-[12px] transition-all duration-200 shrink-0 ${
+          collapsed ? "w-16" : "w-[250px]"
         }`}
       >
         <div className="h-14 px-3.5 flex items-center justify-between border-b border-[var(--line)]">
@@ -158,14 +163,21 @@ export default function DashboardShell({
                     key={item.href}
                     href={item.href}
                     title={collapsed ? item.label : undefined}
-                    className={`flex items-center gap-2.5 px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                    className={`flex items-center justify-between gap-2.5 px-[10px] py-[9px] text-[14px] transition-colors ${
                       active
-                        ? "bg-[color-mix(in_srgb,var(--acc)_12%,transparent)] text-[var(--fg)] border border-[var(--acc)]"
-                        : "text-[var(--mut)] hover:text-[var(--fg)] hover:bg-[color-mix(in_srgb,var(--fg)_4%,transparent)] border border-transparent"
+                        ? "bg-[color-mix(in_srgb,var(--acc)_10%,transparent)] text-[var(--acc)]"
+                        : "text-[var(--mut)] hover:text-[var(--fg)]"
                     } ${collapsed ? "justify-center" : ""}`}
                   >
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[var(--acc)]" : "text-[var(--mut)]"}`} />
-                    {!collapsed && <span className="truncate">{item.label}</span>}
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[var(--acc)]" : "text-[var(--mut)]"}`} />
+                      {!collapsed && <span className="truncate">{item.label}</span>}
+                    </span>
+                    {!collapsed && item.href === "/dashboard/notifications" && unreadCount > 0 && (
+                      <span className="bg-[var(--acc)] text-[var(--acc-fg)] rounded-[9px] px-[6px] text-[11px] font-mono font-bold tabular-nums">
+                        {unreadCount > 99 ? "99+" : unreadCount}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -203,13 +215,15 @@ export default function DashboardShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
-          <aside className="relative w-64 bg-[#0F1116] border-r border-[#1F222A] flex flex-col z-10">
-            <div className="h-14 px-4 flex items-center justify-between border-b border-[#1F222A]">
-              <span className="font-semibold text-sm text-zinc-100">GymOS</span>
+          <aside className="relative w-64 bg-[var(--bg)] border-r border-[var(--line)] flex flex-col z-10">
+            <div className="h-14 px-4 flex items-center justify-between border-b border-[var(--line)]">
+              <span className="font-bold tracking-[0.14em] text-xs uppercase text-[var(--fg)]">
+                GymOS
+              </span>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                className="text-zinc-400 hover:text-white"
+                className="text-[var(--mut)] hover:text-[var(--fg)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -217,9 +231,7 @@ export default function DashboardShell({
             <nav className="flex-1 overflow-y-auto p-3 space-y-4">
               {NAV_GROUPS.map((group) => (
                 <div key={group.label} className="space-y-0.5">
-                  <p className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-                    {group.label}
-                  </p>
+                  <p className="px-2.5 pb-1 hud-mono">{group.label}</p>
                   {group.items.map((item) => {
                     const active = isActive(item.href);
                     const Icon = item.icon;
@@ -228,14 +240,21 @@ export default function DashboardShell({
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileOpen(false)}
-                        className={`flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium ${
+                        className={`flex items-center justify-between gap-2.5 px-2.5 py-2 text-[14px] ${
                           active
-                            ? "bg-[#1A1D26] text-zinc-100"
-                            : "text-zinc-400 hover:text-zinc-200"
+                            ? "bg-[color-mix(in_srgb,var(--acc)_10%,transparent)] text-[var(--acc)]"
+                            : "text-[var(--mut)] hover:text-[var(--fg)]"
                         }`}
                       >
-                        <Icon className={`w-4 h-4 ${active ? "text-emerald-400" : "text-zinc-500"}`} />
-                        {item.label}
+                        <span className="flex items-center gap-2.5">
+                          <Icon className={`w-4 h-4 ${active ? "text-[var(--acc)]" : "text-[var(--mut)]"}`} />
+                          {item.label}
+                        </span>
+                        {item.href === "/dashboard/notifications" && unreadCount > 0 && (
+                          <span className="bg-[var(--acc)] text-[var(--acc-fg)] rounded-[9px] px-[6px] text-[11px] font-mono font-bold tabular-nums">
+                            {unreadCount > 99 ? "99+" : unreadCount}
+                          </span>
+                        )}
                       </Link>
                     );
                   })}
@@ -294,7 +313,7 @@ export default function DashboardShell({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--acc)] text-[var(--acc-fg)] text-xs font-semibold uppercase tracking-[0.08em] transition hover:brightness-105"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Enroll Member</span>
+              <span>Enroll member</span>
             </Link>
           </div>
         </header>

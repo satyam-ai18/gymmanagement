@@ -319,7 +319,7 @@ export default function ForgeSceneCanvas({
     window.addEventListener("pointermove", onPointerMove, { passive: true });
 
     const getTargetFloor = () => {
-      if (dimmed) return 0.6;
+      if (routeKey !== "/") return 0;
       if (centers.length === 0) {
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         return Math.min(5, Math.max(0, (window.scrollY / maxScroll) * 5));
@@ -390,7 +390,7 @@ export default function ForgeSceneCanvas({
       disposables.forEach((d) => d.dispose());
       renderer?.dispose();
     };
-  }, [dimmed, onProgress]);
+  }, [dimmed, onProgress, routeKey]);
 
   if (webglFailed) {
     return (
@@ -403,7 +403,7 @@ export default function ForgeSceneCanvas({
       ref={canvasRef}
       aria-hidden="true"
       className={`fixed inset-0 w-full h-full z-0 pointer-events-none transition-opacity duration-500 ${
-        dimmed ? "opacity-20" : "opacity-100"
+        dimmed ? "opacity-[0.22]" : "opacity-100"
       }`}
     />
   );
