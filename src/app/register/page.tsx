@@ -39,7 +39,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="relative z-10 min-h-screen flex items-center justify-center min-[801px]:justify-start min-[801px]:pl-[190px] px-[20px] pt-[110px] pb-[60px]">
+    <div className="relative z-10 min-h-screen flex items-center justify-center px-[20px] py-[60px]">
       <div className="w-full max-w-[440px] border border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_80%,transparent)] backdrop-blur-[10px] p-[32px]">
         <div className="hud-mono">/register // New gym workspace</div>
         <h2 className="mt-[14px] mb-[16px] text-[clamp(30px,3.4vw,44px)] leading-[1.02] tracking-[-0.03em] font-bold">
