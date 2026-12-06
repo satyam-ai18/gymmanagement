@@ -7,25 +7,23 @@ import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 
 const FLOOR_GLB_FILES = [
   "/models/floor-0-barbell.glb",
-  "/models/floor-1-core.glb",
-  "/models/floor-2-plates.glb",
-  "/models/floor-3-kettlebells.glb",
-  "/models/floor-4-dome.glb",
-  "/models/floor-5-knot.glb",
+  "/models/floor-1-rack.glb",
+  "/models/floor-2-kettlebells.glb",
+  "/models/floor-3-plates.glb",
+  "/models/floor-4-bench.glb",
+  "/models/floor-5-barbell-pro.glb",
 ];
 
 export interface ForgeSceneProps {
   dimmed?: boolean;
   routeKey?: string;
   onProgress?: (pct: number) => void;
-  onFloorChange?: (floorIndex: number, altMeters: number) => void;
 }
 
 export default function ForgeSceneCanvas({
   dimmed = false,
   routeKey = "/",
   onProgress,
-  onFloorChange,
 }: ForgeSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -46,7 +44,7 @@ export default function ForgeSceneCanvas({
     let isOffscreen = false;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
     const disposables: Array<{ dispose: () => void }> = [];
 
     try {
@@ -57,160 +55,200 @@ export default function ForgeSceneCanvas({
         powerPreference: "high-performance",
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
     } catch {
       setWebglFailed(true);
       onProgress?.(100);
       return;
     }
 
-    const cssAcc =
-      getComputedStyle(document.documentElement).getPropertyValue("--acc").trim() || "#c6ff3d";
-    const accColor = new THREE.Color(cssAcc);
+    const styles = getComputedStyle(document.documentElement);
+    const accColor = new THREE.Color(styles.getPropertyValue("--acc").trim() || "#c6ff3d");
+    const bgColor = new THREE.Color(styles.getPropertyValue("--bg").trim() || "#0b0b0c");
+    const isDark = bgColor.r < 0.5;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isMobile = window.innerWidth < 768;
 
-    const SP = 14;
-    const XS = [3.4, 0, -3.4, 3.4, 0, 0];
+    scene.fog = new THREE.Fog(bgColor, 16, 62);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x333338, 0.9));
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-    const light1 = new THREE.PointLight(accColor, 2.3, 60);
-    const light2 = new THREE.PointLight(0x5588ff, 1.8, 60);
-    scene.add(light1, light2);
+    const keyLight = new THREE.PointLight(0xfff0dd, 2.4, 50);
+    const rimLight = new THREE.PointLight(accColor, 1.8, 40);
+    scene.add(keyLight, rimLight);
 
-    const metalMat = new THREE.MeshStandardMaterial({
-      color: 0x34343a,
-      metalness: 0.9,
-      roughness: 0.28,
-    });
-    const wireMat = new THREE.LineBasicMaterial({
-      color: accColor,
-      transparent: true,
-      opacity: 0.78,
-    });
-    disposables.push(metalMat, wireMat);
-
-    const makeEdge = (mesh: THREE.Mesh) => {
-      const geo = new THREE.EdgesGeometry(mesh.geometry);
-      disposables.push(geo);
-      const seg = new THREE.LineSegments(geo, wireMat);
-      seg.position.copy(mesh.position);
-      seg.rotation.copy(mesh.rotation);
-      seg.scale.copy(mesh.scale);
-      return seg;
+    const makeMat = (color: THREE.ColorRepresentation, metalness: number, roughness: number) => {
+      const mat = new THREE.MeshStandardMaterial({ color, metalness, roughness });
+      disposables.push(mat);
+      return mat;
     };
 
-    const makeWire = (geo: THREE.BufferGeometry) => {
-      const wGeo = new THREE.WireframeGeometry(geo);
-      disposables.push(geo, wGeo);
-      return new THREE.LineSegments(wGeo, wireMat);
+    const steelMat = makeMat(0xc4c8ce, 0.85, 0.3);
+    const rubberMat = makeMat(0x1b1b1e, 0.15, 0.8);
+    const accentMat = makeMat(accColor, 0.2, 0.45);
+    const ironMat = makeMat(0x25252a, 0.6, 0.45);
+    const padMat = makeMat(0x202024, 0.1, 0.6);
+
+    const makeCyl = (r: number, t: number, mat: THREE.Material, seg = 48) => {
+      const geo = new THREE.CylinderGeometry(r, r, t, seg);
+      disposables.push(geo);
+      return new THREE.Mesh(geo, mat);
     };
 
-    const makeDisc = (r: number, t: number, x: number) => {
-      const geo = new THREE.CylinderGeometry(r, r, t, 40);
+    const makeBox = (w: number, h: number, d: number, mat: THREE.Material) => {
+      const geo = new THREE.BoxGeometry(w, h, d);
       disposables.push(geo);
-      const m = new THREE.Mesh(geo, metalMat);
+      return new THREE.Mesh(geo, mat);
+    };
+
+    const alignX = (m: THREE.Mesh) => {
       m.rotation.z = Math.PI / 2;
-      m.position.x = x;
       return m;
     };
 
-    const floors = [0, 1, 2, 3, 4, 5].map((i) => {
+    const makeAccentRing = (r: number, x: number, side: number) => {
+      const geo = new THREE.TorusGeometry(r, 0.03, 8, 56);
+      disposables.push(geo);
+      const t = new THREE.Mesh(geo, accentMat);
+      t.rotation.y = Math.PI / 2;
+      t.position.x = x * side;
+      return t;
+    };
+
+    const buildBarbell = (plateMat: THREE.Material) => {
       const g = new THREE.Group();
-      g.position.y = -i * SP;
+      g.add(alignX(makeCyl(0.07, 7.6, steelMat, 24)));
+      [-1, 1].forEach((side) => {
+        [
+          [1.15, 0.28, 1.25],
+          [0.95, 0.22, 1.58],
+          [0.75, 0.2, 1.86],
+        ].forEach(([r, t, x]) => {
+          const p = alignX(makeCyl(r, t, plateMat));
+          p.position.x = side * x;
+          g.add(p, makeAccentRing(r * 0.78, x + t / 2 + 0.01, side));
+        });
+        const collar = alignX(makeCyl(0.14, 0.16, steelMat));
+        collar.position.x = side * 2.15;
+        g.add(collar);
+      });
+      return g;
+    };
+
+    const buildDumbbell = (sz: number) => {
+      const g = new THREE.Group();
+      g.add(alignX(makeCyl(0.06, 1.2, steelMat, 20)));
+      [-1, 1].forEach((side) => {
+        const hex = alignX(makeCyl(0.34 * sz, 0.45, rubberMat, 6));
+        hex.position.x = side * 0.76;
+        g.add(hex);
+        const cap = alignX(makeCyl(0.12, 0.06, steelMat, 16));
+        cap.position.x = side * 1.02;
+        g.add(cap);
+      });
+      return g;
+    };
+
+    const buildKettlebell = (x: number, scale: number) => {
+      const g = new THREE.Group();
+      const bodyGeo = new THREE.SphereGeometry(1.2, 40, 28);
+      const handleGeo = new THREE.TorusGeometry(0.7, 0.16, 16, 40, Math.PI);
+      const badgeGeo = new THREE.CircleGeometry(0.42, 32);
+      disposables.push(bodyGeo, handleGeo, badgeGeo);
+
+      const body = new THREE.Mesh(bodyGeo, ironMat);
+      const handle = new THREE.Mesh(handleGeo, ironMat);
+      const badge = new THREE.Mesh(badgeGeo, accentMat);
+      body.position.y = -0.3;
+      handle.position.y = 0.78;
+      badge.position.set(0, -0.3, 1.19);
+      g.add(body, handle, badge);
+      g.position.x = x;
+      g.scale.setScalar(scale);
+      return g;
+    };
+
+    const SP = 16;
+    const XS = [3.4, -3.4, 3.4, -3.4, 3.4, -3.4];
+    const stations = [0, 1, 2, 3, 4, 5].map(() => {
+      const g = new THREE.Group();
       scene.add(g);
       return g;
     });
 
-    // Floor 0: Barbell
-    const barGeo = new THREE.CylinderGeometry(0.07, 0.07, 7, 24);
-    disposables.push(barGeo);
-    const bar = new THREE.Mesh(barGeo, metalMat);
-    bar.rotation.z = Math.PI / 2;
-    floors[0].add(bar);
-    [-1, 1].forEach((side) => {
-      [
-        [1.2, 0.2, 1.1],
-        [1.0, 0.16, 1.45],
-        [0.75, 0.14, 1.75],
-      ].forEach(([r, t, x]) => {
-        const d = makeDisc(r, t, side * x);
-        floors[0].add(d, makeEdge(d));
-      });
-    });
+    // 0: Steel Barbell + Rubber Plates
+    stations[0].add(buildBarbell(rubberMat));
 
-    // Floor 1: Icosahedron Core
-    const icoCoreGeo = new THREE.IcosahedronGeometry(1.3, 1);
-    disposables.push(icoCoreGeo);
-    floors[1].add(
-      makeWire(new THREE.IcosahedronGeometry(2.6, 2)),
-      new THREE.Mesh(icoCoreGeo, metalMat)
-    );
-
-    // Floor 2: Plate Wheel
-    const wheel = new THREE.Group();
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2;
-      const pGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.18, 32);
-      disposables.push(pGeo);
-      const m = new THREE.Mesh(pGeo, metalMat);
-      m.position.set(Math.cos(a) * 3, Math.sin(a) * 3, 0);
-      m.rotation.z = a - Math.PI / 2;
-      wheel.add(m, makeEdge(m));
-    }
-    floors[2].add(wheel);
-
-    // Floor 3: Kettlebells
+    // 1: Dumbbell Rack
     [
-      [-3.2, 0.7],
-      [0, 1],
-      [3.2, 0.8],
-    ].forEach(([x, s]) => {
-      const k = new THREE.Group();
-      const bGeo = new THREE.SphereGeometry(1.3, 28, 20);
-      const hGeo = new THREE.TorusGeometry(0.75, 0.17, 14, 32, Math.PI);
-      disposables.push(bGeo, hGeo);
-      const b = new THREE.Mesh(bGeo, metalMat);
-      const h = new THREE.Mesh(hGeo, metalMat);
-      b.position.y = -0.3;
-      h.position.y = 0.9;
-      k.add(b, h, makeWire(new THREE.SphereGeometry(1.32, 12, 8)));
-      k.position.x = x;
-      k.scale.setScalar(s);
-      floors[3].add(k);
+      [0.8, -0.9],
+      [1.0, 0.1],
+      [1.25, 1.1],
+    ].forEach(([s, y]) => {
+      const d = buildDumbbell(s);
+      d.position.y = y + 0.4;
+      stations[1].add(d);
+      const shelf = makeBox(3.4, 0.1, 1.1, ironMat);
+      shelf.position.y = y - 0.02;
+      stations[1].add(shelf);
+    });
+    [-1.7, 1.7].forEach((x) => {
+      const post = makeBox(0.14, 3.6, 0.9, ironMat);
+      post.position.set(x, 0.3, 0);
+      stations[1].add(post);
     });
 
-    // Floor 4: Dome
-    const coreSphereGeo = new THREE.SphereGeometry(0.6, 20, 14);
-    disposables.push(coreSphereGeo);
-    floors[4].add(
-      makeWire(new THREE.SphereGeometry(3.2, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2)),
-      new THREE.Mesh(coreSphereGeo, metalMat)
-    );
+    // 2: Three Kettlebells
+    stations[2].add(buildKettlebell(-2.9, 0.8), buildKettlebell(0, 1), buildKettlebell(2.9, 0.85));
 
-    // Floor 5: Torus Knot
-    const knotGeo = new THREE.TorusKnotGeometry(2, 0.45, 110, 12);
-    disposables.push(knotGeo);
-    const knot = new THREE.Mesh(knotGeo, metalMat);
-    floors[5].add(knot, makeWire(new THREE.TorusKnotGeometry(2, 0.5, 48, 8)));
-
-    // Particles (reduced count on mobile)
-    const particleCount = isMobile ? 220 : 620;
-    const pa = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i++) {
-      pa[i * 3] = (Math.random() - 0.5) * 40;
-      pa[i * 3 + 1] = 8 - Math.random() * SP * 6;
-      pa[i * 3 + 2] = -4 + (Math.random() - 0.5) * 30;
+    // 3: Plate Stack
+    for (let i = 0; i < 7; i++) {
+      const p = makeCyl(1.2, 0.26, i === 6 ? accentMat : rubberMat);
+      p.position.y = i * 0.29 - 0.9;
+      stations[3].add(p);
     }
-    const pGeo = new THREE.BufferGeometry();
-    pGeo.setAttribute("position", new THREE.BufferAttribute(pa, 3));
-    const pMat = new THREE.PointsMaterial({
-      color: accColor,
-      size: 0.06,
-      transparent: true,
-      opacity: 0.58,
+    const pin = makeCyl(0.1, 2.6, steelMat, 20);
+    pin.position.y = 0.1;
+    stations[3].add(pin);
+    const topRingGeo = new THREE.TorusGeometry(0.9, 0.03, 8, 56);
+    disposables.push(topRingGeo);
+    const topRing = new THREE.Mesh(topRingGeo, accentMat);
+    topRing.rotation.x = Math.PI / 2;
+    topRing.position.y = -0.9 + 6 * 0.29 + 0.14;
+    stations[3].add(topRing);
+
+    // 4: Weight Bench + Dumbbell
+    stations[4].add(makeBox(3.6, 0.32, 1.1, padMat));
+    [-1.3, 1.3].forEach((x) => {
+      const leg = makeBox(0.16, 1.0, 0.9, steelMat);
+      leg.position.set(x, -0.66, 0);
+      stations[4].add(leg);
     });
-    disposables.push(pGeo, pMat);
-    scene.add(new THREE.Points(pGeo, pMat));
+    const trim = makeBox(3.62, 0.04, 0.04, accentMat);
+    trim.position.set(0, 0.02, 0.56);
+    const benchDumb = buildDumbbell(0.8);
+    benchDumb.position.y = 0.55;
+    stations[4].add(trim, benchDumb);
+
+    // 5: Accent Barbell
+    stations[5].add(buildBarbell(accentMat));
+
+    // Rubber Gym Floor + Subtle Accent Grid
+    const floorGeo = new THREE.PlaneGeometry(400, 400);
+    disposables.push(floorGeo);
+    const floorMat = makeMat(isDark ? 0x121214 : 0xcfcfca, 0.1, 0.9);
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.y = -1.9;
+    scene.add(floorMesh);
+
+    const grid = new THREE.GridHelper(400, 200, accColor, accColor);
+    const gridMat = grid.material as THREE.Material;
+    gridMat.transparent = true;
+    gridMat.opacity = isDark ? 0.14 : 0.22;
+    disposables.push(grid.geometry, gridMat);
+    grid.position.y = -1.89;
+    scene.add(grid);
 
     // GLTFLoader + DRACOLoader hook for /public/models/*.glb overrides
     const dracoLoader = new DRACOLoader();
@@ -224,7 +262,7 @@ export default function ForgeSceneCanvas({
       loadedSteps += 1;
       onProgress?.(Math.min(100, Math.round((loadedSteps / totalSteps) * 100)));
     };
-    bumpProgress(); // Procedural scene ready
+    bumpProgress();
 
     FLOOR_GLB_FILES.forEach(async (url, idx) => {
       try {
@@ -237,8 +275,8 @@ export default function ForgeSceneCanvas({
           url,
           (gltf) => {
             if (isDisposed) return;
-            floors[idx].clear();
-            floors[idx].add(gltf.scene);
+            stations[idx].clear();
+            stations[idx].add(gltf.scene);
             bumpProgress();
           },
           undefined,
@@ -249,14 +287,10 @@ export default function ForgeSceneCanvas({
       }
     });
 
-    // Scroll floor center calculation
     let centers: number[] = [];
+    let wide = true;
     const calcCenters = () => {
       const secs = Array.from(document.querySelectorAll<HTMLElement>("section[data-floor]"));
-      if (secs.length === 0) {
-        centers = [];
-        return;
-      }
       centers = secs.map((s) => s.offsetTop + s.offsetHeight / 2);
     };
 
@@ -266,12 +300,8 @@ export default function ForgeSceneCanvas({
       const h = window.innerHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      const wide = w / h > 1.1;
-      camera.position.z = wide ? 12 : 19;
+      wide = w / h > 1.15;
       camera.updateProjectionMatrix();
-      floors.forEach((g, i) => {
-        g.position.x = wide ? XS[i] : 0;
-      });
       calcCenters();
     };
 
@@ -281,7 +311,6 @@ export default function ForgeSceneCanvas({
     let cur = 0;
     let mx = 0;
     let my = 0;
-    let lastFloor = -1;
 
     const onPointerMove = (e: PointerEvent) => {
       mx = e.clientX / window.innerWidth - 0.5;
@@ -290,7 +319,7 @@ export default function ForgeSceneCanvas({
     window.addEventListener("pointermove", onPointerMove, { passive: true });
 
     const getTargetFloor = () => {
-      if (dimmed) return 0.5;
+      if (dimmed) return 0.6;
       if (centers.length === 0) {
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         return Math.min(5, Math.max(0, (window.scrollY / maxScroll) * 5));
@@ -325,36 +354,25 @@ export default function ForgeSceneCanvas({
       const target = getTargetFloor();
       cur += (target - cur) * (reducedMotion ? 1 : 0.07);
 
-      const cy = -cur * SP;
-      const pulseOffset = routePulseRef.current * 1.4;
-      camera.position.set(
-        mx * 2 + Math.sin(cur * 1.3) * 1.2 + pulseOffset,
-        cy - my * 1.5,
-        camera.position.z
-      );
-      camera.lookAt(0, cy, 0);
+      const z = -cur * SP;
+      const zo = wide ? 11 : 17;
+      const pulse = routePulseRef.current * 1.1;
 
-      light1.position.set(6, cy + 4, 8);
-      light2.position.set(-6, cy - 3, 6);
+      camera.position.set(mx * 1.4 + pulse, 1.5 - my * 0.8, z + zo);
+      camera.lookAt(0, 0.2, z - 4);
 
-      floors.forEach((g, i) => {
+      keyLight.position.set(3, 7, z + 6);
+      rimLight.position.set(-6, 2, z - 2);
+      floorMesh.position.z = z;
+      grid.position.z = Math.round(z / 2) * 2;
+
+      stations.forEach((g, i) => {
         const d = cur - i;
-        g.rotation.y = (reducedMotion ? 0 : t * 0.0003) + d * 1.4;
-        g.rotation.x = d * 0.35;
-        g.scale.setScalar(0.65 + 0.35 * Math.max(0, 1 - Math.abs(d) * 0.8));
+        const bob = reducedMotion ? 0 : Math.sin(t * 0.0012 + i) * 0.08;
+        g.position.set(wide ? XS[i] : 0, 0.3 + bob, -i * SP);
+        g.rotation.y = (reducedMotion ? 0 : t * 0.00018) + d * 0.7;
+        g.scale.setScalar(0.82 + 0.18 * (1 - Math.min(1, Math.abs(d))));
       });
-
-      wheel.rotation.z = cur * 1.5 + (reducedMotion ? 0 : t * 0.0004);
-      knot.rotation.z = reducedMotion ? 0 : t * 0.0002;
-
-      const k = Math.min(5, Math.max(0, Math.round(cur)));
-      const alt = Math.max(0, 25 - cur * 5);
-      if (k !== lastFloor) {
-        lastFloor = k;
-        onFloorChange?.(k, alt);
-      } else {
-        onFloorChange?.(k, alt);
-      }
 
       renderer.render(scene, camera);
     };
@@ -372,10 +390,12 @@ export default function ForgeSceneCanvas({
       disposables.forEach((d) => d.dispose());
       renderer?.dispose();
     };
-  }, [dimmed, onFloorChange, onProgress]);
+  }, [dimmed, onProgress]);
 
   if (webglFailed) {
-    return <div className="fixed inset-0 z-0 pointer-events-none webgl-fallback-bg" aria-hidden="true" />;
+    return (
+      <div className="fixed inset-0 z-0 pointer-events-none webgl-fallback-bg" aria-hidden="true" />
+    );
   }
 
   return (

@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0a0a0b;
+  --bg: #0b0b0c;
   --fg: #f2f0ea;
-  --mut: #8a8a90;
+  --mut: #9a9aa0;
   --acc: #c6ff3d;
-  --acc-fg: #0a0a0b;
-  --line: rgba(242, 240, 234, 0.18);
+  --acc-fg: #0b0b0c;
+  --line: rgba(242, 240, 234, 0.16);
   --line-strong: rgba(242, 240, 234, 0.34);
   --surface: rgba(16, 16, 19, 0.78);
   --surface-elevated: rgba(24, 24, 29, 0.88);
@@ -16,15 +16,15 @@
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --bg: #ecebe5;
-    --fg: #111113;
+    --bg: #eeede8;
+    --fg: #121212;
     --mut: #55555a;
     --acc: #4d7a00;
-    --acc-fg: #ecebe5;
-    --line: rgba(17, 17, 19, 0.18);
-    --line-strong: rgba(17, 17, 19, 0.34);
-    --surface: rgba(236, 235, 229, 0.82);
-    --surface-elevated: rgba(255, 255, 255, 0.88);
+    --acc-fg: #ffffff;
+    --line: rgba(0, 0, 0, 0.18);
+    --line-strong: rgba(0, 0, 0, 0.34);
+    --surface: rgba(238, 237, 232, 0.84);
+    --surface-elevated: rgba(255, 255, 255, 0.9);
     --background: var(--bg);
     --foreground: var(--fg);
   }
