@@ -5,6 +5,16 @@ import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 
+const CONTACT_CONFIG = {
+  email: "hello@gymos.in",
+  phone: "+91 00000 00000",
+  phoneHref: "tel:+910000000000",
+  whatsappUrl: "https://wa.me/910000000000",
+  instagramLabel: "Instagram @gymos",
+  instagramUrl: "https://instagram.com/gymos",
+  address: "Your city, India",
+};
+
 const FLOORS = [
   { code: "RF", name: "Home" },
   { code: "L04", name: "Problem" },
@@ -18,17 +28,17 @@ const PROBLEM_ITEMS = [
   {
     num: "01",
     title: "Lost renewals",
-    detail: "Expiry dates live in a notebook, so members quietly drop off.",
+    detail: "Dates are in a notebook, so members leave without you knowing.",
   },
   {
     num: "02",
     title: "Money you can’t see",
-    detail: "Cash, UPI and cards sit in different places. Pending dues get forgotten.",
+    detail: "Cash, UPI and card money is in many places. Unpaid fees get forgotten.",
   },
   {
     num: "03",
     title: "Scattered people",
-    detail: "Members, trainers and leads are spread across chats and sheets.",
+    detail: "Members and trainers are in chats and sheets. Nothing is in one place.",
   },
 ];
 
@@ -36,17 +46,18 @@ const HOW_IT_WORKS_ITEMS = [
   {
     num: "01",
     title: "Open your account",
-    detail: "Club name, owner, email and password. Your private workspace is created instantly.",
+    detail:
+      "Add your gym name, your name, email and a password. Your gym space is ready at once.",
   },
   {
     num: "02",
     title: "Fill in your gym",
-    detail: "City, branches, your first plan and leaderboard choices, in a short guided setup.",
+    detail: "Add your city, your first plan and your leaderboard choice. It takes a few minutes.",
   },
   {
     num: "03",
     title: "Start managing",
-    detail: "Enroll members, take payments, log check-ins and track everything from one dashboard.",
+    detail: "Add members, take payments and mark attendance. See everything in one place.",
   },
 ];
 
@@ -54,27 +65,27 @@ const FEATURE_ITEMS = [
   {
     num: "01",
     title: "Members & Attendance",
-    detail: "Directory, enrolment, freeze and unfreeze, front-desk check-ins.",
+    detail: "Member list, joining, pause a member, and daily check-in.",
   },
   {
     num: "02",
     title: "Plans & Payments",
-    detail: "Membership tiers, cash, card, UPI and bank payments, with invoice codes.",
+    detail: "Make plans. Take cash, card or UPI payments. Every payment gets a receipt number.",
   },
   {
     num: "03",
     title: "Trainers & Programs",
-    detail: "Shifts, client allocation, workout plans and diet plans.",
+    detail: "Trainer timings, their clients, workout plans and diet plans.",
   },
   {
     num: "04",
     title: "Leaderboard & Challenges",
-    detail: "Separate Men and Women boards, streaks and badges that bring members back.",
+    detail: "Separate Men and Women boards. Points and badges make members come back.",
   },
   {
     num: "05",
     title: "Business & Alerts",
-    detail: "Equipment, enquiries, expenses, reports and renewal alerts on your phone.",
+    detail: "Equipment, new enquiries, expenses, reports and renewal alerts on your phone.",
   },
 ];
 
@@ -226,13 +237,13 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
         {/* Floor 0: RF // Home */}
         <section data-floor="0" className={sectionBase}>
           <div className={blockBase}>
-            <div className="hud-mono">{"// GYMOS — management software for every gym"}</div>
+            <div className="hud-mono">{"// GYMOS — easy software to run any gym"}</div>
             <h1 className="mt-[14px] mb-[20px] text-[clamp(40px,5.4vw,84px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Open an account. <em className="not-italic text-[var(--acc)]">Run your whole gym.</em>
+              Open an account. <em className="not-italic grad-text">Run your whole gym.</em>
             </h1>
             <p className="text-[clamp(16px,1.35vw,19px)] leading-[1.6] text-[var(--mut)] mb-[28px] max-w-[520px]">
-              Sign up, fill in your gym’s details, and GYMOS gives you members, billing, trainers,
-              attendance and a leaderboard, ready to use.
+              Make your account, add your gym’s details, and start. Members, payments, trainers,
+              attendance and a leaderboard are all ready.
             </p>
             <div className="flex flex-wrap gap-[12px]">
               <MagneticButton href="/register" variant="primary">
@@ -244,7 +255,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
               </MagneticButton>
             </div>
             <div className="hud-mono mt-[24px]">
-              Private workspace per club · Works on your phone · Guided setup
+              Your data stays private · Works on your phone · Easy setup
             </div>
           </div>
         </section>
@@ -254,8 +265,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={`${blockBase} min-[801px]:ml-auto`}>
             <div className="hud-mono">L04 // The problem</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Registers, Excel and WhatsApp{" "}
-              <em className="not-italic text-[var(--acc)]">can’t run a gym.</em>
+              Notebooks and Excel <em className="not-italic grad-text">can’t run a gym.</em>
             </h2>
             <div className="mt-2">
               {PROBLEM_ITEMS.map((item, idx) => (
@@ -283,7 +293,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={blockBase}>
             <div className="hud-mono">L02 // How it works</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Three steps. <em className="not-italic text-[var(--acc)]">Your gym is live.</em>
+              Three steps. <em className="not-italic grad-text">Your gym is live.</em>
             </h2>
             <div className="mt-2">
               {HOW_IT_WORKS_ITEMS.map((item, idx) => (
@@ -311,7 +321,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={`${blockBase} min-[801px]:ml-auto`}>
             <div className="hud-mono">L01 // What you get</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Everything a gym <em className="not-italic text-[var(--acc)]">needs.</em>
+              Everything a gym <em className="not-italic grad-text">needs.</em>
             </h2>
             <div className="mt-2">
               {FEATURE_ITEMS.map((item, idx) => (
@@ -339,7 +349,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={blockBase}>
             <div className="hud-mono">GR // Built for the whole gym</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Useful for <em className="not-italic text-[var(--acc)]">everyone</em> inside.
+              Useful for <em className="not-italic grad-text">everyone</em> inside.
             </h2>
             <div className="mt-2">
               {WHO_ITEMS.map((item, idx) => (
@@ -367,11 +377,10 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={`${blockBase} min-[801px]:ml-auto`}>
             <div className="hud-mono">FL // Launch</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Open your <em className="not-italic text-[var(--acc)]">floor.</em>
+              Open your <em className="not-italic grad-text">floor.</em>
             </h2>
             <p className="text-[clamp(16px,1.35vw,19px)] leading-[1.6] text-[var(--mut)] mb-[28px] max-w-[520px]">
-              Create your gym’s account and start managing today. Every club’s data stays private in
-              its own workspace.
+              Make your gym’s account and start today. Your data stays private and safe.
             </p>
             <div className="flex flex-wrap gap-[12px]">
               <MagneticButton href="/register" variant="primary">
@@ -385,6 +394,99 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           </div>
         </section>
       </main>
+
+      {/* Reference v6 Footer */}
+      <footer
+        id="ft"
+        className="relative z-10 border-t border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] backdrop-blur-[14px] px-[20px] py-[40px] pb-[28px] min-[801px]:pt-[56px] min-[801px]:pr-[56px] min-[801px]:pb-[32px] min-[801px]:pl-[190px]"
+      >
+        <div className="grid grid-cols-1 min-[801px]:grid-cols-[1.4fr_1fr_1.2fr] gap-[28px] min-[801px]:gap-[40px] max-w-[1000px]">
+          <div>
+            <div className="font-bold tracking-[0.2em] text-xs uppercase text-[var(--fg)]">
+              GYMOS
+            </div>
+            <p className="mt-3 text-[var(--mut)] text-sm leading-[1.6] max-w-[320px]">
+              Easy software to run any gym. Members, payments, trainers, attendance and a
+              leaderboard in one place.
+            </p>
+          </div>
+
+          <div>
+            <h4 className="hud-mono mb-[14px]">Quick links</h4>
+            <button
+              type="button"
+              onClick={() => scrollToFloor(3)}
+              className="block text-left text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm cursor-pointer"
+            >
+              Features
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToFloor(2)}
+              className="block text-left text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm cursor-pointer"
+            >
+              How it works
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToFloor(4)}
+              className="block text-left text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm cursor-pointer"
+            >
+              Who it’s for
+            </button>
+            <Link
+              href="/register"
+              className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
+            >
+              Open your gym account
+            </Link>
+            <Link
+              href="/login"
+              className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
+            >
+              Sign in
+            </Link>
+          </div>
+
+          <div>
+            <h4 className="hud-mono mb-[14px]">Contact us</h4>
+            <a
+              href={`mailto:${CONTACT_CONFIG.email}`}
+              className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
+            >
+              {CONTACT_CONFIG.email}
+            </a>
+            <a
+              href={CONTACT_CONFIG.phoneHref}
+              className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
+            >
+              {CONTACT_CONFIG.phone}
+            </a>
+            <a
+              href={CONTACT_CONFIG.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
+            >
+              WhatsApp us
+            </a>
+            <a
+              href={CONTACT_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
+            >
+              {CONTACT_CONFIG.instagramLabel}
+            </a>
+            <p className="mt-2 text-[var(--mut)] text-sm">{CONTACT_CONFIG.address}</p>
+          </div>
+        </div>
+
+        <div className="mt-[40px] pt-[18px] border-t border-[var(--line)] flex justify-between gap-3 flex-wrap max-w-[1000px] hud-mono">
+          <span>© 2026 GYMOS. All rights reserved.</span>
+          <span>Privacy · Terms</span>
+        </div>
+      </footer>
     </div>
   );
 }
