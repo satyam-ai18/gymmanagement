@@ -353,11 +353,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           />
 
           <div className="hero-content w-full max-w-[680px] max-[640px]:bg-[var(--bg)]/65 max-[640px]:backdrop-blur-[8px] max-[640px]:p-5 max-[640px]:border max-[640px]:border-[var(--line)]">
-            <div className="inline-flex items-center gap-2 border border-[var(--line)] bg-[var(--bg-secondary)]/80 px-3 py-1.5 hud-mono text-[var(--acc)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--acc)] shrink-0" />
-              <span>{"// Multi-gym 3D operating system"}</span>
-            </div>
-            <h1 className="mt-4 sm:mt-5 mb-4 sm:mb-6 text-[clamp(34px,8.5vw,84px)] leading-[1.03] tracking-[-0.03em] font-bold">
+            <h1 className="mt-0 mb-4 sm:mb-6 text-[clamp(34px,8.5vw,84px)] leading-[1.03] tracking-[-0.03em] font-bold">
               Open an account. <em className="em-grad">Run your whole gym.</em>
             </h1>
             <p className="text-[15px] sm:text-[clamp(16px,1.35vw,19px)] leading-[1.6] text-[var(--mut)] mb-6 sm:mb-8 max-w-[540px]">
