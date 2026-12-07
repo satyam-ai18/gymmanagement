@@ -1,0 +1,18 @@
+{
+  "name": "GymOS — Gym Management System",
+  "short_name": "GymOS",
+  "description": "Professional gym operations, member management, attendance, billing, and real-time notifications.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0c0f",
+  "theme_color": "#0b0c0f",
+  "icons": [
+    {
+      "src": "/assets/icons/gymos-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
