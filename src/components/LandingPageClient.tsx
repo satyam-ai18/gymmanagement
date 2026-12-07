@@ -348,7 +348,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
             className="hero-ambient pointer-events-none absolute inset-0 -z-10 will-change-transform"
             style={{
               background:
-                "radial-gradient(50% 55% at 15% 45%, rgba(84, 32, 128, 0.34), transparent 70%), radial-gradient(48% 52% at 86% 35%, rgba(113, 48, 28, 0.32), transparent 70%)",
+                "radial-gradient(55% 55% at 65% 42%, rgba(255, 255, 255, 0.045), transparent 70%), radial-gradient(45% 45% at 25% 75%, rgba(184, 255, 53, 0.03), transparent 72%)",
             }}
           />
 
@@ -492,13 +492,13 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
                     <span className="hud-mono">This month</span>
                   </div>
                   <div className="border border-[var(--line)] bg-[var(--bg)]/65 p-4">
-                    <b className="block text-[28px] text-[#FF7043] leading-tight tabular-nums">
+                    <b className="block text-[28px] text-[var(--fg)] leading-tight tabular-nums">
                       9
                     </b>
                     <span className="hud-mono">Expiring soon</span>
                   </div>
                   <div className="border border-[var(--line)] bg-[var(--bg)]/65 p-4">
-                    <b className="block text-[28px] text-[#B34BDB] leading-tight tabular-nums">
+                    <b className="block text-[28px] text-[var(--acc)] leading-tight tabular-nums">
                       46
                     </b>
                     <span className="hud-mono">Came today</span>
@@ -515,7 +515,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
                       {[42, 58, 50, 72, 66, 90].map((h, i) => (
                         <div
                           key={i}
-                          className="flex-1 bg-gradient-to-t from-[#542080] via-[#B34BDB] to-[#B8FF35] opacity-90"
+                          className="flex-1 bg-[var(--acc)] opacity-85"
                           style={{ height: `${h}%` }}
                         />
                       ))}
@@ -524,13 +524,13 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
                   <div className="border border-[var(--line)] bg-[var(--bg)]/65 p-4">
                     <div className="flex items-center justify-between">
                       <span className="hud-mono">Gate check-ins // 7 days</span>
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#FF7043]" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--acc)]" />
                     </div>
                     <div className="flex items-end gap-2 h-[110px] mt-4">
                       {[55, 72, 64, 84, 92, 52, 46].map((h, i) => (
                         <div
                           key={i}
-                          className="flex-1 bg-gradient-to-t from-[#71301C] to-[#FF7043] opacity-90"
+                          className="flex-1 bg-[var(--fg)] opacity-75"
                           style={{ height: `${h}%` }}
                         />
                       ))}

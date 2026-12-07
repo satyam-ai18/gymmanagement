@@ -8,20 +8,11 @@
   --mut: #A6A2AA;
   --acc: #B8FF35;
   --acc-fg: #08090B;
-  --coral: #FF7043;
-  --purple: #B34BDB;
-  --glow-purple: #542080;
-  --glow-orange: #71301C;
-  --g1: #FF7043;
-  --g2: #B34BDB;
-  --gi: 34%;
-  --gi2: 26%;
   --btn: var(--acc);
-  --emg: linear-gradient(90deg, #FF7043 0%, #EC4899 50%, #B34BDB 100%);
   --line: rgba(245, 243, 240, 0.14);
   --line-strong: rgba(245, 243, 240, 0.3);
-  --surface: rgba(17, 16, 21, 0.78);
-  --surface-elevated: rgba(17, 16, 21, 0.92);
+  --surface: rgba(17, 16, 21, 0.82);
+  --surface-elevated: rgba(17, 16, 21, 0.94);
   --background: var(--bg);
   --foreground: var(--fg);
 }
@@ -55,9 +46,8 @@ body {
   margin: 0;
   background-color: var(--bg);
   background-image:
-    radial-gradient(62vmax 54vmax at 8% 35%, color-mix(in srgb, var(--glow-purple) 48%, transparent), transparent 65%),
-    radial-gradient(58vmax 50vmax at 92% 25%, color-mix(in srgb, var(--glow-orange) 46%, transparent), transparent 64%),
-    radial-gradient(75vmax 38vmax at 50% 95%, color-mix(in srgb, var(--glow-purple) 28%, transparent), transparent 68%);
+    radial-gradient(70vmax 50vmax at 72% 20%, rgba(255, 255, 255, 0.03), transparent 65%),
+    radial-gradient(60vmax 45vmax at 20% 80%, rgba(184, 255, 53, 0.025), transparent 65%);
   background-attachment: fixed;
   color: var(--fg);
   font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
@@ -67,24 +57,18 @@ body {
 
 .em-grad {
   font-style: normal;
-  background: var(--emg);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+  color: var(--acc);
 }
 
 .neon-badge {
   display: inline-block;
-  font: 700 clamp(24px, 2.8vw, 36px)/1 var(--font-display), "Space Grotesk", sans-serif;
-  letter-spacing: 0.16em;
-  color: #fff;
-  padding: 10px 20px;
-  border: 3px solid var(--g1);
-  border-radius: 10px;
-  text-shadow: 0 0 6px #fff, 0 0 14px var(--g1), 0 0 30px var(--g1);
-  box-shadow: 0 0 10px var(--g1), 0 0 28px var(--g1), inset 0 0 14px color-mix(in srgb, var(--g1) 55%, transparent);
-  animation: neon-flicker 4s infinite;
+  font: 700 clamp(22px, 2.5vw, 32px)/1 var(--font-display), "Space Grotesk", sans-serif;
+  letter-spacing: 0.18em;
+  color: var(--acc);
+  padding: 9px 18px;
+  border: 2px solid var(--acc);
+  border-radius: 6px;
+  box-shadow: 0 0 16px rgba(184, 255, 53, 0.18);
 }
 
 @keyframes neon-flicker {
