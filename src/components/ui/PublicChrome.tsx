@@ -191,7 +191,7 @@ export function PublicPageShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative text-[var(--fg)] min-h-screen flex flex-col">
       <PublicHeader />
-      <main className="relative z-10 flex-1 pt-[88px] px-4 sm:px-6 pb-[48px] lg:pt-[120px] lg:pr-[56px] lg:pb-[70px] lg:pl-[180px]">
+      <main className="relative z-10 flex-1 pt-[76px] px-4 sm:px-6 pb-[40px] lg:pt-[120px] lg:pr-[56px] lg:pb-[70px] lg:pl-[180px]">
         <div className="max-w-[860px] max-lg:bg-[color-mix(in_srgb,var(--bg)_74%,transparent)] max-lg:backdrop-blur-[8px] max-lg:p-4 sm:max-lg:p-6">
           {children}
         </div>

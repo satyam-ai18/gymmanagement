@@ -287,7 +287,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
   }, []);
 
   const sectionShell =
-    "relative z-10 py-[64px] sm:py-[96px] px-4 sm:px-6 lg:py-[120px] lg:pr-[56px] lg:pl-[180px]";
+    "relative z-10 py-[44px] sm:py-[72px] px-4 sm:px-6 lg:py-[120px] lg:pr-[56px] lg:pl-[180px]";
 
   return (
     <div ref={rootRef} className="relative text-[var(--fg)]">
@@ -340,7 +340,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
         {/* 1. HERO SECTION */}
         <section
           data-floor="0"
-          className="hero-section relative z-10 min-h-screen flex items-center overflow-hidden pt-[96px] pb-[56px] px-4 sm:px-6 lg:pt-[110px] lg:pb-[80px] lg:pr-[56px] lg:pl-[180px]"
+          className="hero-section relative z-10 flex items-start lg:min-h-screen lg:items-center overflow-hidden pt-[78px] pb-[44px] px-4 sm:px-6 lg:pt-[110px] lg:pb-[80px] lg:pr-[56px] lg:pl-[180px]"
         >
           {/* Scroll-zooming atmospheric backdrop */}
           <div
