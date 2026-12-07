@@ -30,8 +30,7 @@ export function PublicHeader() {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-4 px-4 sm:px-[28px] py-[14px] whitespace-nowrap"
-      style={{ background: "linear-gradient(var(--bg), transparent)" }}
+      className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-4 px-4 sm:px-7 py-3.5 whitespace-nowrap bg-[color-mix(in_srgb,var(--bg)_80%,transparent)] backdrop-blur-md border-b border-[var(--line)]/40"
     >
       <Link
         href="/"
@@ -102,7 +101,7 @@ export function PublicFooter() {
   return (
     <footer
       id="ft"
-      className="relative z-10 border-t border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] backdrop-blur-[14px] px-4 sm:px-[24px] py-[40px] pb-[28px] min-[901px]:pt-[56px] min-[901px]:pr-[56px] min-[901px]:pb-[32px] min-[901px]:pl-[180px]"
+      className="relative z-10 border-t border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_84%,transparent)] backdrop-blur-[14px] px-4 sm:px-6 py-[40px] pb-[28px] lg:pt-[56px] lg:pr-[56px] lg:pb-[32px] lg:pl-[180px]"
     >
       <div className="grid grid-cols-1 min-[801px]:grid-cols-[1.4fr_1fr_1.2fr] gap-[28px] min-[801px]:gap-[40px] max-w-[1000px]">
         <div>
@@ -192,8 +191,8 @@ export function PublicPageShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative text-[var(--fg)] min-h-screen flex flex-col">
       <PublicHeader />
-      <main className="relative z-10 flex-1 pt-[88px] px-4 sm:px-[24px] pb-[48px] min-[901px]:pt-[120px] min-[901px]:pr-[56px] min-[901px]:pb-[70px] min-[901px]:pl-[180px]">
-        <div className="max-w-[860px] max-[900px]:bg-[color-mix(in_srgb,var(--bg)_74%,transparent)] max-[900px]:backdrop-blur-[8px] max-[900px]:p-4 sm:max-[900px]:p-6">
+      <main className="relative z-10 flex-1 pt-[88px] px-4 sm:px-6 pb-[48px] lg:pt-[120px] lg:pr-[56px] lg:pb-[70px] lg:pl-[180px]">
+        <div className="max-w-[860px] max-lg:bg-[color-mix(in_srgb,var(--bg)_74%,transparent)] max-lg:backdrop-blur-[8px] max-lg:p-4 sm:max-lg:p-6">
           {children}
         </div>
       </main>

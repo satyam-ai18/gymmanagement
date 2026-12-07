@@ -287,7 +287,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
   }, []);
 
   const sectionShell =
-    "relative z-10 py-[64px] sm:py-[96px] px-4 sm:px-[24px] min-[901px]:py-[120px] min-[901px]:pr-[56px] min-[901px]:pl-[180px]";
+    "relative z-10 py-[64px] sm:py-[96px] px-4 sm:px-6 lg:py-[120px] lg:pr-[56px] lg:pl-[180px]";
 
   return (
     <div ref={rootRef} className="relative text-[var(--fg)]">
@@ -295,7 +295,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
 
       {/* Left Floor Indicator */}
       <aside
-        className="fixed left-[28px] top-1/2 -translate-y-1/2 z-20 flex flex-col gap-[14px] hud-mono max-[900px]:hidden"
+        className="hidden lg:flex fixed left-[28px] top-1/2 -translate-y-1/2 z-20 flex-col gap-[14px] hud-mono"
         aria-label="Section indicator"
       >
         {FLOORS.map((f, idx) => {
@@ -330,7 +330,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
 
       {/* Bottom-Left Section Counter */}
       <div
-        className="fixed left-[28px] bottom-[18px] z-20 pointer-events-none hud-mono max-[900px]:hidden"
+        className="hidden lg:block fixed left-[28px] bottom-[18px] z-20 pointer-events-none hud-mono"
         aria-hidden="true"
       >
         0{activeFloor + 1}/07 // {FLOORS[activeFloor]?.name}
@@ -340,7 +340,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
         {/* 1. HERO SECTION */}
         <section
           data-floor="0"
-          className="hero-section relative z-10 min-h-screen flex items-center overflow-hidden pt-[96px] pb-[56px] px-4 sm:px-[24px] min-[901px]:pt-[110px] min-[901px]:pb-[80px] min-[901px]:pr-[56px] min-[901px]:pl-[180px]"
+          className="hero-section relative z-10 min-h-screen flex items-center overflow-hidden pt-[96px] pb-[56px] px-4 sm:px-6 lg:pt-[110px] lg:pb-[80px] lg:pr-[56px] lg:pl-[180px]"
         >
           {/* Scroll-zooming atmospheric backdrop */}
           <div
