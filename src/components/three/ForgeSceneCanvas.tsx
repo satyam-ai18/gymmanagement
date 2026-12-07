@@ -4,20 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 const PALETTES: Array<[string, string]> = [
-  ["#ff6b35", "#7c3aed"],
-  ["#ef4444", "#f59e0b"],
-  ["#06b6d4", "#3b82f6"],
-  ["#22c55e", "#06b6d4"],
-  ["#ec4899", "#8b5cf6"],
-  ["#c6ff3d", "#f97316"],
-  ["#00e5ff", "#6366f1"],
-  ["#ff4fa3", "#ffb020"],
-  ["#2ee6a6", "#22d3ee"],
-  ["#ffb020", "#ef4444"],
-  ["#ffd23f", "#a855f7"],
-  ["#38bdf8", "#818cf8"],
-  ["#34d399", "#facc15"],
-  ["#ff5a5f", "#fb923c"],
+  ["#B34BDB", "#FF7043"],
+  ["#542080", "#FF7043"],
+  ["#B34BDB", "#71301C"],
+  ["#7C3AED", "#FF7043"],
+  ["#B34BDB", "#B8FF35"],
+  ["#FF7043", "#B34BDB"],
+  ["#B34BDB", "#FF7043"],
+  ["#FF7043", "#542080"],
+  ["#B8FF35", "#B34BDB"],
+  ["#FF7043", "#B34BDB"],
+  ["#B34BDB", "#FF7043"],
+  ["#542080", "#FF7043"],
+  ["#B8FF35", "#FF7043"],
+  ["#FF7043", "#B34BDB"],
 ];
 
 const XS = [3.4, -3.4, 3.4, -3.4, 3.4, -3.4, 3.4, 3.4, 3.4, 3.8, 3.8, 3.8, 3.8, 3.8];
@@ -547,6 +547,29 @@ export default function ForgeSceneCanvas({
       });
     });
 
+    // Subtle floating atmospheric particles
+    const particleCount = 140;
+    const particlePos = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      particlePos[i * 3] = (Math.random() - 0.5) * 26;
+      particlePos[i * 3 + 1] = Math.random() * 10 - 1.5;
+      particlePos[i * 3 + 2] = 10 - Math.random() * 230;
+    }
+    const particleGeo = new THREE.BufferGeometry();
+    particleGeo.setAttribute("position", new THREE.BufferAttribute(particlePos, 3));
+    const particleMat = new THREE.PointsMaterial({
+      map: poolTex,
+      color: 0xf5f3f0,
+      size: 0.24,
+      transparent: true,
+      opacity: 0.35,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    disposables.push(particleGeo, particleMat);
+    const particles = new THREE.Points(particleGeo, particleMat);
+    scene.add(particles);
+
     let sectionCenters: number[] = [];
     const calcSections = () => {
       const secs = Array.from(document.querySelectorAll<HTMLElement>("section[data-floor]"));
@@ -616,13 +639,19 @@ export default function ForgeSceneCanvas({
       cur += (target - cur) * 0.07;
 
       const z = -cur * SP;
-      const zo = wide ? 11 : 17;
+      const heroScroll =
+        fixedIdx === null && typeof window !== "undefined"
+          ? Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 1.1))
+          : 0;
+      const zoomFactor = 1 + (reducedMotion ? 0 : heroScroll * 0.15);
+      const baseZo = wide ? 11 : 17;
+      const zo = baseZo / zoomFactor;
       camera.position.set(mx * 1.4, 1.5 - my * 0.8, z + zo);
       camera.lookAt(0, 0.2, z - 4);
 
       keyLight.position.set(3, 7, z + 6);
-      rm1.position.set(-6, 2, z - 2);
-      rm2.position.set(6, 0, z + 3);
+      rm1.position.set(-7, 2.2, z - 2);
+      rm2.position.set(7, 1.0, z + 2);
 
       const clamped = Math.max(0, Math.min(13, cur));
       const i0 = Math.floor(clamped);
@@ -645,14 +674,20 @@ export default function ForgeSceneCanvas({
         m.position.x = st[i >> 1].position.x;
       });
 
+      if (!reducedMotion) {
+        particles.position.y = Math.sin(t * 0.00035) * 0.35;
+        particles.rotation.z = Math.sin(t * 0.00015) * 0.04;
+      }
+
       st.forEach((g, i) => {
         const d = cur - i;
+        const parallaxSpeed = 1 + (i % 3) * 0.16;
         g.position.set(
           wide ? XS[i] : 0,
-          0.3 + (reducedMotion ? 0 : Math.sin(t * 0.0012 + i) * 0.08),
+          0.3 + (reducedMotion ? 0 : Math.sin(t * 0.0012 + i) * 0.08 + d * 0.12 * parallaxSpeed),
           -i * SP
         );
-        g.rotation.y = (reducedMotion ? 0 : t * 0.00018) + d * 0.7;
+        g.rotation.y = (reducedMotion ? 0 : t * 0.00018) + d * 0.7 * parallaxSpeed;
         g.scale.setScalar(0.82 + 0.18 * (1 - Math.min(1, Math.abs(d))));
       });
 
