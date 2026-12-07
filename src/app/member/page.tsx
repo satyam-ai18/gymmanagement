@@ -93,7 +93,7 @@ export default function MemberDashboardPage() {
     : 15;
 
   return (
-    <div className="relative z-10 max-w-[1000px] mx-auto px-5 py-8 pb-16 space-y-5">
+    <div className="relative z-10 max-w-[1000px] mx-auto px-4 sm:px-5 py-6 sm:py-8 pb-16 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="hud-mono">Member login // /member</div>
@@ -123,21 +123,21 @@ export default function MemberDashboardPage() {
 
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="glass-card rounded-[12px] p-4">
+        <div className="glass-card rounded-[12px] p-4 min-w-0">
           <span className="hud-mono">Plan</span>
-          <b className="block text-2xl font-bold mt-1">{m.plan_name || "—"}</b>
+          <b className="block text-xl sm:text-2xl font-bold mt-1 truncate">{m.plan_name || "—"}</b>
         </div>
-        <div className="glass-card rounded-[12px] p-4">
+        <div className="glass-card rounded-[12px] p-4 min-w-0">
           <span className="hud-mono">Days left</span>
-          <b className="block text-2xl font-bold mt-1 text-[var(--acc)]">{m.daysLeft}</b>
+          <b className="block text-xl sm:text-2xl font-bold mt-1 text-[var(--acc)]">{m.daysLeft}</b>
         </div>
-        <div className="glass-card rounded-[12px] p-4">
+        <div className="glass-card rounded-[12px] p-4 min-w-0">
           <span className="hud-mono">Visits this month</span>
-          <b className="block text-2xl font-bold mt-1">{data.visitsThisMonth}</b>
+          <b className="block text-xl sm:text-2xl font-bold mt-1">{data.visitsThisMonth}</b>
         </div>
-        <div className="glass-card rounded-[12px] p-4">
+        <div className="glass-card rounded-[12px] p-4 min-w-0">
           <span className="hud-mono">Gym now</span>
-          <b className="block text-2xl font-bold mt-1">{m.insideNow ? "Inside" : "Outside"}</b>
+          <b className="block text-xl sm:text-2xl font-bold mt-1">{m.insideNow ? "Inside" : "Outside"}</b>
         </div>
       </div>
 

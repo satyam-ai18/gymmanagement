@@ -48,7 +48,9 @@ export function MagneticButton({
       ref={ref}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
-      className="inline-block transition-transform duration-200 ease-out"
+      className={`inline-block transition-transform duration-200 ease-out ${
+        className.includes("w-full") ? "w-full sm:w-auto" : ""
+      }`}
     >
       {href ? (
         <Link href={href} className={`${baseStyles} ${className}`}>

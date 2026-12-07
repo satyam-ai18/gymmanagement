@@ -30,7 +30,7 @@ export function PublicHeader() {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-4 px-[28px] py-[14px] whitespace-nowrap"
+      className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-4 px-4 sm:px-[28px] py-[14px] whitespace-nowrap"
       style={{ background: "linear-gradient(var(--bg), transparent)" }}
     >
       <Link
@@ -60,7 +60,7 @@ export function PublicHeader() {
         aria-label="Primary navigation"
         className={`flex items-center gap-[22px] whitespace-nowrap hud-mono ${
           menuOpen
-            ? "max-[1100px]:flex max-[1100px]:fixed max-[1100px]:top-[60px] max-[1100px]:left-0 max-[1100px]:right-0 max-[1100px]:flex-col max-[1100px]:items-start max-[1100px]:gap-[14px] max-[1100px]:px-[28px] max-[1100px]:py-[18px] max-[1100px]:bg-[var(--bg)] max-[1100px]:border-b max-[1100px]:border-[var(--line)]"
+            ? "max-[1100px]:flex max-[1100px]:fixed max-[1100px]:top-[58px] max-[1100px]:left-0 max-[1100px]:right-0 max-[1100px]:z-40 max-[1100px]:flex-col max-[1100px]:items-stretch max-[1100px]:gap-[14px] max-[1100px]:px-5 max-[1100px]:py-5 max-[1100px]:bg-[var(--bg)]/95 max-[1100px]:backdrop-blur-lg max-[1100px]:border-b max-[1100px]:border-[var(--line)]"
             : "max-[1100px]:hidden"
         }`}
       >
@@ -89,7 +89,7 @@ export function PublicHeader() {
         <Link
           href="/register"
           onClick={() => setMenuOpen(false)}
-          className="text-[var(--acc)] border border-[var(--acc)] px-[14px] py-[9px] hover:bg-[var(--acc)] hover:text-[var(--acc-fg)] transition-colors"
+          className="text-[var(--acc)] border border-[var(--acc)] px-[14px] py-[9px] text-center hover:bg-[var(--acc)] hover:text-[var(--acc-fg)] transition-colors"
         >
           Open account
         </Link>
@@ -102,7 +102,7 @@ export function PublicFooter() {
   return (
     <footer
       id="ft"
-      className="relative z-10 border-t border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] backdrop-blur-[14px] px-[20px] py-[40px] pb-[28px] min-[801px]:pt-[56px] min-[801px]:pr-[56px] min-[801px]:pb-[32px] min-[801px]:pl-[190px]"
+      className="relative z-10 border-t border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] backdrop-blur-[14px] px-4 sm:px-[24px] py-[40px] pb-[28px] min-[901px]:pt-[56px] min-[901px]:pr-[56px] min-[901px]:pb-[32px] min-[901px]:pl-[180px]"
     >
       <div className="grid grid-cols-1 min-[801px]:grid-cols-[1.4fr_1fr_1.2fr] gap-[28px] min-[801px]:gap-[40px] max-w-[1000px]">
         <div>
@@ -192,8 +192,8 @@ export function PublicPageShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative text-[var(--fg)] min-h-screen flex flex-col">
       <PublicHeader />
-      <main className="relative z-10 flex-1 pt-[96px] px-[20px] pb-[48px] min-[801px]:pt-[120px] min-[801px]:pr-[56px] min-[801px]:pb-[70px] min-[801px]:pl-[190px]">
-        <div className="max-w-[860px] max-[800px]:bg-[color-mix(in_srgb,var(--bg)_70%,transparent)] max-[800px]:backdrop-blur-[7px] max-[800px]:p-[18px]">
+      <main className="relative z-10 flex-1 pt-[88px] px-4 sm:px-[24px] pb-[48px] min-[901px]:pt-[120px] min-[901px]:pr-[56px] min-[901px]:pb-[70px] min-[901px]:pl-[180px]">
+        <div className="max-w-[860px] max-[900px]:bg-[color-mix(in_srgb,var(--bg)_74%,transparent)] max-[900px]:backdrop-blur-[8px] max-[900px]:p-4 sm:max-[900px]:p-6">
           {children}
         </div>
       </main>

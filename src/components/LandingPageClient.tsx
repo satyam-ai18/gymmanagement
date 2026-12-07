@@ -287,7 +287,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
   }, []);
 
   const sectionShell =
-    "relative z-10 py-[96px] px-[20px] min-[801px]:py-[120px] min-[801px]:pr-[56px] min-[801px]:pl-[190px]";
+    "relative z-10 py-[64px] sm:py-[96px] px-4 sm:px-[24px] min-[901px]:py-[120px] min-[901px]:pr-[56px] min-[901px]:pl-[180px]";
 
   return (
     <div ref={rootRef} className="relative text-[var(--fg)]">
@@ -336,11 +336,11 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
         0{activeFloor + 1}/07 // {FLOORS[activeFloor]?.name}
       </div>
 
-      <main>
+      <main className="overflow-x-clip">
         {/* 1. HERO SECTION */}
         <section
           data-floor="0"
-          className="hero-section relative z-10 min-h-screen flex items-center overflow-hidden pt-[110px] pb-[80px] px-[20px] min-[801px]:pr-[56px] min-[801px]:pl-[190px]"
+          className="hero-section relative z-10 min-h-screen flex items-center overflow-hidden pt-[96px] pb-[56px] px-4 sm:px-[24px] min-[901px]:pt-[110px] min-[901px]:pb-[80px] min-[901px]:pr-[56px] min-[901px]:pl-[180px]"
         >
           {/* Scroll-zooming atmospheric backdrop */}
           <div
@@ -352,28 +352,28 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
             }}
           />
 
-          <div className="hero-content w-full max-w-[680px]">
+          <div className="hero-content w-full max-w-[680px] max-[640px]:bg-[var(--bg)]/65 max-[640px]:backdrop-blur-[8px] max-[640px]:p-5 max-[640px]:border max-[640px]:border-[var(--line)]">
             <div className="inline-flex items-center gap-2 border border-[var(--line)] bg-[var(--bg-secondary)]/80 px-3 py-1.5 hud-mono text-[var(--acc)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--acc)]" />
-              {"// Multi-gym 3D operating system"}
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--acc)] shrink-0" />
+              <span>{"// Multi-gym 3D operating system"}</span>
             </div>
-            <h1 className="mt-5 mb-6 text-[clamp(42px,5.6vw,84px)] leading-[1.01] tracking-[-0.03em] font-bold">
+            <h1 className="mt-4 sm:mt-5 mb-4 sm:mb-6 text-[clamp(34px,8.5vw,84px)] leading-[1.03] tracking-[-0.03em] font-bold">
               Open an account. <em className="em-grad">Run your whole gym.</em>
             </h1>
-            <p className="text-[clamp(16px,1.35vw,19px)] leading-[1.65] text-[var(--mut)] mb-8 max-w-[540px]">
+            <p className="text-[15px] sm:text-[clamp(16px,1.35vw,19px)] leading-[1.6] text-[var(--mut)] mb-6 sm:mb-8 max-w-[540px]">
               Members, 30-second rotating Gate QR check-ins, UPI & card billing, trainers, workouts,
               and fair leaderboards in one dark-mode workspace.
             </p>
-            <div className="flex flex-wrap gap-3">
-              <MagneticButton href="/register" variant="primary">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+              <MagneticButton href="/register" variant="primary" className="w-full sm:w-auto">
                 Open your gym account
                 <ArrowRight className="w-3.5 h-3.5" />
               </MagneticButton>
-              <MagneticButton href="/login" variant="outline">
+              <MagneticButton href="/login" variant="outline" className="w-full sm:w-auto">
                 Sign in to existing club
               </MagneticButton>
             </div>
-            <div className="hud-mono mt-7 text-[var(--mut)]">
+            <div className="hud-mono mt-6 sm:mt-7 text-[var(--mut)]">
               Tenant-isolated · 30s Gate QR · 60 FPS WebGL
             </div>
           </div>
@@ -435,7 +435,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
               {HOW_IT_WORKS_ITEMS.map((item, idx) => (
                 <div
                   key={item.num}
-                  className={`gsap-step-row grid grid-cols-[52px_1fr] py-6 border-t border-[var(--line)] ${
+                  className={`gsap-step-row grid grid-cols-[36px_1fr] sm:grid-cols-[52px_1fr] py-5 sm:py-6 border-t border-[var(--line)] ${
                     idx === HOW_IT_WORKS_ITEMS.length - 1 ? "border-b" : ""
                   }`}
                 >
@@ -594,7 +594,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
 
         {/* 7. FINAL CTA SECTION */}
         <section data-floor="6" className={sectionShell}>
-          <div className="gsap-heading max-w-[680px] border border-[var(--line)] bg-[var(--bg-secondary)]/85 backdrop-blur-md p-8 sm:p-12">
+          <div className="gsap-heading max-w-[680px] border border-[var(--line)] bg-[var(--bg-secondary)]/85 backdrop-blur-md p-6 sm:p-10 lg:p-12">
             <div className="hud-mono text-[var(--acc)]">07 // Launch</div>
             <h2 className="mt-3 mb-4 text-[clamp(32px,4.4vw,60px)] leading-[1.02] tracking-[-0.03em] font-bold">
               Open your <em className="em-grad">gym account.</em>
