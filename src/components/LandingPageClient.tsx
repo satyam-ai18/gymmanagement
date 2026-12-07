@@ -17,18 +17,18 @@ const FLOORS = [
 const PROBLEM_ITEMS = [
   {
     num: "01",
-    title: "Lost renewals",
-    detail: "Dates are in a notebook, so members leave without you knowing.",
+    title: "Members forget to renew",
+    detail: "You write dates in a notebook, and members leave without you noticing.",
   },
   {
     num: "02",
-    title: "Money you can’t see",
-    detail: "Cash, UPI and card money is in many places. Unpaid fees get forgotten.",
+    title: "Money gets lost",
+    detail: "Cash, UPI and card payments are in many places. Pending fees get forgotten.",
   },
   {
     num: "03",
-    title: "Scattered people",
-    detail: "Members and trainers are in chats and sheets. Nothing is in one place.",
+    title: "Everything is scattered",
+    detail: "Members, trainers and new enquiries live in chats and sheets.",
   },
 ];
 
@@ -36,57 +36,58 @@ const HOW_IT_WORKS_ITEMS = [
   {
     num: "01",
     title: "Open your account",
-    detail:
-      "Add your gym name, your name, email and a password. Your gym space is ready at once.",
+    detail: "Type your gym name, your name, email and a password. Done.",
   },
   {
     num: "02",
-    title: "Fill in your gym",
-    detail: "Add your city, your first plan and your leaderboard choice. It takes a few minutes.",
+    title: "Tell us about your gym",
+    detail: "Add your city, your first plan and a few choices. We guide you.",
   },
   {
     num: "03",
     title: "Start managing",
-    detail: "Add members, take payments and mark attendance. See everything in one place.",
+    detail: "Add members, take payments, mark attendance and see everything on one screen.",
   },
 ];
 
 const FEATURE_ITEMS = [
   {
     num: "01",
-    title: "Members & Attendance",
-    detail: "Member list, joining, pause a member, and daily check-in.",
+    title: "Members and attendance",
+    detail: "Keep every member’s details. Mark who came today.",
   },
   {
     num: "02",
-    title: "Plans & Payments",
-    detail: "Make plans. Take cash, card or UPI payments. Every payment gets a receipt number.",
+    title: "Plans and payments",
+    detail: "Make plans like monthly or yearly. Save cash, UPI and card payments.",
   },
   {
     num: "03",
-    title: "Trainers & Programs",
-    detail: "Trainer timings, their clients, workout plans and diet plans.",
+    title: "Trainers and programs",
+    detail: "Set trainer timings. Give members workout and diet plans.",
   },
   {
     num: "04",
-    title: "Leaderboard & Challenges",
-    detail: "Separate Men and Women boards. Points and badges make members come back.",
+    title: "Leaderboard and challenges",
+    detail:
+      "Members earn points for coming to the gym. Men and women have separate boards, so it feels fair.",
   },
   {
     num: "05",
-    title: "Business & Alerts",
-    detail: "Equipment, new enquiries, expenses, reports and renewal alerts on your phone.",
+    title: "Business and alerts",
+    detail:
+      "Track equipment, new enquiries and expenses. Get an alert when a plan is about to end.",
   },
 ];
 
 const WHO_ITEMS = [
-  { num: "01", title: "Owners", detail: "Revenue, dues and growth in one view." },
-  { num: "02", title: "Front desk", detail: "Fast check-ins, enrolments and payments." },
-  { num: "03", title: "Trainers", detail: "Their clients, workouts and diets in one place." },
+  { num: "01", title: "Owner", detail: "See your money and your members at a glance." },
+  { num: "02", title: "Front desk", detail: "Check people in and take payments quickly." },
+  { num: "03", title: "Trainers", detail: "See your clients and their plans in one place." },
   {
     num: "04",
     title: "Members",
-    detail: "The right plan, on-time reminders and a rank to chase.",
+    detail: "Get the right plan, timely reminders and a rank to chase.",
   },
 ];
 
@@ -181,13 +182,13 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
         {/* Floor 0: RF // Home */}
         <section data-floor="0" className={sectionBase}>
           <div className={blockBase}>
-            <div className="hud-mono">{"// GYMOS — easy software to run any gym"}</div>
+            <div className="hud-mono">{"// Software to manage your gym"}</div>
             <h1 className="mt-[14px] mb-[20px] text-[clamp(40px,5.4vw,84px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Open an account. <em className="not-italic text-[var(--acc)]">Run your whole gym.</em>
+              Open an account. <em className="em-grad">Run your whole gym.</em>
             </h1>
             <p className="text-[clamp(16px,1.35vw,19px)] leading-[1.6] text-[var(--mut)] mb-[28px] max-w-[520px]">
-              Make your account, add your gym’s details, and start. Members, payments, trainers,
-              attendance and a leaderboard are all ready.
+              Sign up, tell us about your gym, and start. You get members, payments, trainers,
+              attendance and a leaderboard in one place.
             </p>
             <div className="flex flex-wrap gap-[12px]">
               <MagneticButton href="/register" variant="primary">
@@ -199,7 +200,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
               </MagneticButton>
             </div>
             <div className="hud-mono mt-[24px]">
-              Your data stays private · Works on your phone · Easy setup
+              Safe and private · Works on your phone · Easy setup
             </div>
           </div>
         </section>
@@ -209,7 +210,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={`${blockBase} min-[801px]:ml-auto`}>
             <div className="hud-mono">L04 // The problem</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Notebooks and Excel <em className="not-italic text-[var(--acc)]">can’t run a gym.</em>
+              Notebooks and Excel <em className="em-grad">can’t run a gym.</em>
             </h2>
             <div className="mt-2">
               {PROBLEM_ITEMS.map((item, idx) => (
@@ -237,7 +238,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={blockBase}>
             <div className="hud-mono">L02 // How it works</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Three steps. <em className="not-italic text-[var(--acc)]">Your gym is live.</em>
+              3 easy steps. <em className="em-grad">Your gym is ready.</em>
             </h2>
             <div className="mt-2">
               {HOW_IT_WORKS_ITEMS.map((item, idx) => (
@@ -265,7 +266,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={`${blockBase} min-[801px]:ml-auto`}>
             <div className="hud-mono">L01 // What you get</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Everything a gym <em className="not-italic text-[var(--acc)]">needs.</em>
+              All you need <em className="em-grad">in one place.</em>
             </h2>
             <div className="mt-2">
               {FEATURE_ITEMS.map((item, idx) => (
@@ -293,7 +294,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={blockBase}>
             <div className="hud-mono">GR // Built for the whole gym</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Useful for <em className="not-italic text-[var(--acc)]">everyone</em> inside.
+              Good for <em className="em-grad">everyone</em> in your gym.
             </h2>
             <div className="mt-2">
               {WHO_ITEMS.map((item, idx) => (
@@ -321,10 +322,10 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
           <div className={`${blockBase} min-[801px]:ml-auto`}>
             <div className="hud-mono">FL // Launch</div>
             <h2 className="mt-[14px] mb-[20px] text-[clamp(32px,4.2vw,64px)] leading-[1.02] tracking-[-0.03em] font-bold break-words">
-              Open your <em className="not-italic text-[var(--acc)]">floor.</em>
+              Open your <em className="em-grad">gym account.</em>
             </h2>
             <p className="text-[clamp(16px,1.35vw,19px)] leading-[1.6] text-[var(--mut)] mb-[28px] max-w-[520px]">
-              Make your gym’s account and start today. Your data stays private and safe.
+              Start today. Your gym’s data stays private, and only your team can see it.
             </p>
             <div className="flex flex-wrap gap-[12px]">
               <MagneticButton href="/register" variant="primary">

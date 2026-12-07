@@ -7,6 +7,12 @@
   --mut: #9a9aa0;
   --acc: #c6ff3d;
   --acc-fg: #0b0b0c;
+  --g1: #ff6b35;
+  --g2: #7c3aed;
+  --gi: 36%;
+  --gi2: 28%;
+  --btn: var(--g1);
+  --emg: linear-gradient(90deg, var(--g1), var(--g2));
   --line: rgba(242, 240, 234, 0.16);
   --line-strong: rgba(242, 240, 234, 0.34);
   --surface: rgba(16, 16, 19, 0.78);
@@ -23,6 +29,10 @@
     --mut: #55555a;
     --acc: #4d7a00;
     --acc-fg: #ffffff;
+    --gi: 22%;
+    --gi2: 16%;
+    --btn: #2f5d00;
+    --emg: linear-gradient(90deg, #3f6b00, #0a7a5a);
     --line: rgba(0, 0, 0, 0.18);
     --line-strong: rgba(0, 0, 0, 0.34);
     --surface: rgba(238, 237, 232, 0.84);
@@ -38,11 +48,46 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(90vmax 12vmax at 50% 40%, color-mix(in srgb, var(--g2) var(--gi2), transparent), transparent 70%),
+    radial-gradient(60vmax 50vmax at 88% 8%, color-mix(in srgb, var(--g1) var(--gi), transparent), transparent 62%),
+    radial-gradient(55vmax 50vmax at 4% 55%, color-mix(in srgb, var(--g2) var(--gi), transparent), transparent 62%),
+    radial-gradient(70vmax 40vmax at 55% 105%, color-mix(in srgb, var(--g1) var(--gi2), transparent), transparent 65%);
+  background-attachment: fixed;
   color: var(--fg);
   font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
   overflow-x: hidden;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.em-grad {
+  font-style: normal;
+  background: var(--emg);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.neon-badge {
+  display: inline-block;
+  font: 700 clamp(24px, 2.8vw, 36px)/1 var(--font-display), "Space Grotesk", sans-serif;
+  letter-spacing: 0.16em;
+  color: #fff;
+  padding: 10px 20px;
+  border: 3px solid var(--g1);
+  border-radius: 10px;
+  text-shadow: 0 0 6px #fff, 0 0 14px var(--g1), 0 0 30px var(--g1);
+  box-shadow: 0 0 10px var(--g1), 0 0 28px var(--g1), inset 0 0 14px color-mix(in srgb, var(--g1) 55%, transparent);
+  animation: neon-flicker 4s infinite;
+}
+
+@keyframes neon-flicker {
+  0%, 91%, 100% { opacity: 1; }
+  93% { opacity: 0.5; }
+  95% { opacity: 1; }
+  97% { opacity: 0.7; }
 }
 
 .tabular-nums {

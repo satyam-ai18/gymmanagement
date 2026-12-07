@@ -41,9 +41,10 @@ export default function RegisterPage() {
   return (
     <div className="relative z-10 min-h-screen flex items-center justify-center px-[20px] py-[60px]">
       <div className="w-full max-w-[440px] border border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_80%,transparent)] backdrop-blur-[10px] p-[32px]">
-        <div className="hud-mono">/register // New gym workspace</div>
+        <div className="neon-badge mb-4">OPEN</div>
+        <div className="hud-mono">/register // Step 1 — Your account</div>
         <h2 className="mt-[14px] mb-[16px] text-[clamp(30px,3.4vw,44px)] leading-[1.02] tracking-[-0.03em] font-bold">
-          Launch your <em className="not-italic text-[var(--acc)]">gym.</em>
+          Open your <em className="em-grad">gym account.</em>
         </h2>
 
         {error && (
