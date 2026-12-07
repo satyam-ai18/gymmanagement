@@ -3,7 +3,31 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-const XS = [3.4, -3.4, 3.4, -3.4, 3.4, -3.4, 3.4, 3.4, 3.4, 3.8, 3.8, 3.8, 3.8, 3.8];
+interface StudioTheme {
+  g1: string;   // Primary equipment / highlight accent
+  g2: string;   // Secondary studio rim tint
+  env: string;  // Subtle dark environment / fog / floor tint
+}
+
+// Curated, restrained luxury studio palettes per floor & route
+const STUDIO_THEMES: StudioTheme[] = [
+  { g1: "#B8FF35", g2: "#38BDF8", env: "#090D12" }, // 0: Hero — Volt Lime & Steel Blue
+  { g1: "#F59E0B", g2: "#94A3B8", env: "#0D0B08" }, // 1: Features — Warm Bronze Gold & Slate
+  { g1: "#38BDF8", g2: "#818CF8", env: "#080C12" }, // 2: How It Works — Ice Blue & Indigo
+  { g1: "#34D399", g2: "#38BDF8", env: "#080E0B" }, // 3: Dashboard Preview — Emerald & Cyan
+  { g1: "#FB7185", g2: "#CBD5E1", env: "#0E090B" }, // 4: Benefits — Crimson Rose & Platinum
+  { g1: "#A78BFA", g2: "#38BDF8", env: "#0A0910" }, // 5: FAQ — Soft Violet & Steel
+  { g1: "#B8FF35", g2: "#34D399", env: "#080D0A" }, // 6: Launch / Login — Lime & Emerald
+  { g1: "#38BDF8", g2: "#B8FF35", env: "#090D12" }, // 7: Register — Steel Blue & Lime
+  { g1: "#F59E0B", g2: "#34D399", env: "#0C0B08" }, // 8: Setup — Bronze & Emerald
+  { g1: "#B8FF35", g2: "#94A3B8", env: "#090A0D" }, // 9: Dashboard — Lime & Titanium
+  { g1: "#34D399", g2: "#B8FF35", env: "#080D0B" }, // 10: Member / Scan — Emerald & Lime
+  { g1: "#38BDF8", g2: "#A78BFA", env: "#080B10" }, // 11: Coaching — Ice Blue & Violet
+  { g1: "#F59E0B", g2: "#38BDF8", env: "#0C0B09" }, // 12: Business — Gold & Slate
+  { g1: "#FB7185", g2: "#F59E0B", env: "#0D090A" }, // 13: Alerts — Rose & Gold
+];
+
+const XS = [2.9, -3.1, 3.0, -3.1, 3.0, -3.1, 3.3, 3.3, 3.3, 3.6, 3.6, 3.6, 3.6, 3.6];
 
 function routeToStationIndex(routeKey: string): number | null {
   if (routeKey === "/" || routeKey === "") return null;
@@ -36,11 +60,11 @@ function routeToStationIndex(routeKey: string): number | null {
     return 12;
   if (routeKey.startsWith("/dashboard/notifications")) return 13;
   if (routeKey.startsWith("/dashboard") || routeKey.startsWith("/superadmin")) return 9;
-  if (routeKey.startsWith("/features")) return 3;
+  if (routeKey.startsWith("/features")) return 1;
   if (routeKey.startsWith("/how-it-works")) return 2;
-  if (routeKey.startsWith("/dashboard-preview")) return 9;
-  if (routeKey.startsWith("/about") || routeKey.startsWith("/faq") || routeKey.startsWith("/contact"))
-    return 4;
+  if (routeKey.startsWith("/dashboard-preview")) return 3;
+  if (routeKey.startsWith("/faq")) return 5;
+  if (routeKey.startsWith("/about") || routeKey.startsWith("/contact")) return 4;
   return 0;
 }
 
@@ -86,7 +110,7 @@ export default function ForgeSceneCanvas({
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = 1.25;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
     } catch {
       setWebglFailed(true);
@@ -94,19 +118,30 @@ export default function ForgeSceneCanvas({
       return;
     }
 
-    const styles = getComputedStyle(document.documentElement);
-    const accColor = new THREE.Color(styles.getPropertyValue("--acc").trim() || "#B8FF35");
-    const bgColor = new THREE.Color(styles.getPropertyValue("--bg").trim() || "#08090B");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const themeColors = STUDIO_THEMES.map((t) => ({
+      g1: new THREE.Color(t.g1),
+      g2: new THREE.Color(t.g2),
+      env: new THREE.Color(t.env),
+    }));
+    const c1 = new THREE.Color(STUDIO_THEMES[0].g1);
+    const c2 = new THREE.Color(STUDIO_THEMES[0].g2);
+    const envCol = new THREE.Color(STUDIO_THEMES[0].env);
+    const rootEl = document.documentElement;
 
-    scene.fog = new THREE.FogExp2(bgColor.getHex(), 0.028);
-    scene.add(new THREE.HemisphereLight(0xf5f3f0, 0x18181c, 0.85));
+    const fog = new THREE.FogExp2(envCol.getHex(), 0.022);
+    scene.fog = fog;
 
-    // Restrained studio lighting: neutral key + subtle cool fill + subtle lime rim
-    const keyLight = new THREE.PointLight(0xf5f3f0, 2.2, 48);
-    const studioLeft = new THREE.PointLight(0xd4d8e0, 1.3, 42);
-    const limeRim = new THREE.PointLight(accColor, 0.9, 36);
-    scene.add(keyLight, studioLeft, limeRim);
+    // Crisp studio lighting so metallic gym equipment is clearly visible and sculpted
+    scene.add(new THREE.HemisphereLight(0xf8fafc, 0x22252e, 1.35));
+    const topSoftbox = new THREE.DirectionalLight(0xffffff, 1.35);
+    topSoftbox.position.set(2, 12, 8);
+    scene.add(topSoftbox);
+
+    const keyLight = new THREE.PointLight(0xf8fafc, 3.4, 52);
+    const rm1 = new THREE.PointLight(c1, 3.2, 46);
+    const rm2 = new THREE.PointLight(c2, 2.8, 46);
+    scene.add(keyLight, rm1, rm2);
 
     const mt = (color: THREE.ColorRepresentation, metalness: number, roughness: number) => {
       const m = new THREE.MeshStandardMaterial({ color, metalness, roughness });
@@ -114,14 +149,30 @@ export default function ForgeSceneCanvas({
       return m;
     };
 
-    // Authentic luxury gym materials: matte rubber, anodized iron, gunmetal, brushed steel, subtle lime trim
-    const matteRubber = mt(0x16161a, 0.15, 0.8);
-    const anodizedIron = mt(0x23242a, 0.65, 0.44);
-    const gunmetal = mt(0x3a3c44, 0.78, 0.34);
-    const brushedSteel = mt(0xc8ccd4, 0.88, 0.25);
-    const leatherPad = mt(0x1b1c20, 0.1, 0.62);
-    const limeTrim = mt(accColor, 0.25, 0.4);
-    const chromeTrim = mt(0xe5e7eb, 0.9, 0.22);
+    // Authentic luxury gym materials with clear studio contrast
+    const matteRubber = mt(0x24262e, 0.25, 0.65);
+    const anodizedIron = mt(0x363945, 0.68, 0.36);
+    const gunmetal = mt(0x525666, 0.8, 0.3);
+    const brushedSteel = mt(0xe2e6ee, 0.9, 0.22);
+    const leatherPad = mt(0x282a33, 0.14, 0.55);
+    const chromeTrim = mt(0xf1f5f9, 0.92, 0.2);
+
+    // Dynamic accent material that smoothly shifts colour on scroll/zoom and route changes
+    const dynamicAccentMat = new THREE.MeshStandardMaterial({
+      color: c1,
+      emissive: c1,
+      emissiveIntensity: 0.45,
+      metalness: 0.35,
+      roughness: 0.35,
+    });
+    const dynamicSecondaryMat = new THREE.MeshStandardMaterial({
+      color: c2,
+      emissive: c2,
+      emissiveIntensity: 0.3,
+      metalness: 0.4,
+      roughness: 0.38,
+    });
+    disposables.push(dynamicAccentMat, dynamicSecondaryMat);
 
     const track = <T extends THREE.BufferGeometry>(g: T) => {
       disposables.push(g);
@@ -138,15 +189,15 @@ export default function ForgeSceneCanvas({
       return m;
     };
     const ring = (r: number, x: number, s: number, mat: THREE.Material = chromeTrim) => {
-      const t = new THREE.Mesh(track(new THREE.TorusGeometry(r, 0.028, 8, 56)), mat);
+      const t = new THREE.Mesh(track(new THREE.TorusGeometry(r, 0.032, 8, 56)), mat);
       t.rotation.y = Math.PI / 2;
       t.position.x = x * s;
       return t;
     };
 
-    function barbell(plateMats: THREE.Material[], trimMat: THREE.Material = limeTrim) {
+    function barbell(plateMats: THREE.Material[], trimMat: THREE.Material = dynamicAccentMat) {
       const g = new THREE.Group();
-      g.add(ax(cy(0.07, 7.6, brushedSteel, 24)));
+      g.add(ax(cy(0.075, 7.6, brushedSteel, 24)));
       [-1, 1].forEach((s) => {
         [
           [1.15, 0.28, 1.25],
@@ -157,28 +208,31 @@ export default function ForgeSceneCanvas({
           p.position.x = s * x;
           g.add(p, ring(r * 0.78, x + t / 2 + 0.01, s, i === 0 ? trimMat : chromeTrim));
         });
-        const collar = ax(cy(0.14, 0.16, brushedSteel));
+        const collar = ax(cy(0.15, 0.18, brushedSteel));
         collar.position.x = s * 2.15;
         g.add(collar);
       });
       return g;
     }
 
-    function dumb(sz: number, headMat: THREE.Material) {
+    function dumb(sz: number, headMat: THREE.Material, ringMat: THREE.Material = dynamicAccentMat) {
       const g = new THREE.Group();
-      g.add(ax(cy(0.06, 1.2, brushedSteel, 20)));
+      g.add(ax(cy(0.065, 1.25, brushedSteel, 20)));
       [-1, 1].forEach((s) => {
-        const h = ax(cy(0.34 * sz, 0.45, headMat, 6));
+        const h = ax(cy(0.34 * sz, 0.46, headMat, 6));
         h.position.x = s * 0.76;
         g.add(h);
-        const e = ax(cy(0.12, 0.06, brushedSteel, 16));
-        e.position.x = s * 1.02;
+        const trim = ax(cy(0.345 * sz, 0.045, ringMat, 6));
+        trim.position.x = s * 0.54;
+        g.add(trim);
+        const e = ax(cy(0.13, 0.07, brushedSteel, 16));
+        e.position.x = s * 1.03;
         g.add(e);
       });
       return g;
     }
 
-    function kb(x: number, s: number, bodyMat: THREE.Material, badgeMat: THREE.Material = limeTrim) {
+    function kb(x: number, s: number, bodyMat: THREE.Material, badgeMat: THREE.Material = dynamicAccentMat) {
       const g = new THREE.Group();
       const b = new THREE.Mesh(track(new THREE.SphereGeometry(1.2, 40, 28)), bodyMat);
       const h = new THREE.Mesh(track(new THREE.TorusGeometry(0.7, 0.16, 16, 40, Math.PI)), brushedSteel);
@@ -200,18 +254,24 @@ export default function ForgeSceneCanvas({
     });
     const animations: Array<(t: number) => void> = [];
 
-    // 0: Matte black + brushed steel Olympic barbell with subtle lime outer ring
-    st[0].add(barbell([matteRubber, anodizedIron, gunmetal], limeTrim));
+    // 0: Hero Olympic barbell + angled dumbbell pair
+    st[0].add(barbell([matteRubber, anodizedIron, gunmetal], dynamicAccentMat));
+    {
+      const heroDumb = dumb(0.95, anodizedIron, dynamicAccentMat);
+      heroDumb.position.set(-1.3, -1.25, 1.3);
+      heroDumb.rotation.y = 0.45;
+      st[0].add(heroDumb);
+    }
 
-    // 1: 3-tier matte dumbbell rack
+    // 1: 3-tier dumbbell rack with dynamic accent trim rings
     (
       [
-        [0.8, -0.9],
-        [1, 0.1],
-        [1.25, 1.1],
+        [0.82, -0.9],
+        [1.02, 0.1],
+        [1.26, 1.1],
       ] as Array<[number, number]>
-    ).forEach(([s, y]) => {
-      const d = dumb(s, matteRubber);
+    ).forEach(([s, y], idx) => {
+      const d = dumb(s, matteRubber, idx === 1 ? dynamicAccentMat : dynamicSecondaryMat);
       d.position.y = y + 0.4;
       st[1].add(d);
       const sh = bx(3.4, 0.1, 1.1, anodizedIron);
@@ -224,14 +284,14 @@ export default function ForgeSceneCanvas({
       st[1].add(p);
     });
 
-    // 2: 3 competition matte kettlebells with steel handles
+    // 2: 3 competition kettlebells
     st[2].add(
-      kb(-2.9, 0.8, matteRubber, chromeTrim),
-      kb(0, 1, anodizedIron, limeTrim),
-      kb(2.9, 0.85, matteRubber, chromeTrim)
+      kb(-2.9, 0.8, matteRubber, dynamicSecondaryMat),
+      kb(0, 1, anodizedIron, dynamicAccentMat),
+      kb(2.9, 0.85, matteRubber, dynamicSecondaryMat)
     );
 
-    // 3: Calibrated iron plate stack with lime top ring
+    // 3: Calibrated iron plate stack
     const stackMats = [matteRubber, anodizedIron, gunmetal, matteRubber, anodizedIron, gunmetal, matteRubber];
     for (let i = 0; i < 7; i++) {
       const p = cy(1.2, 0.26, stackMats[i]);
@@ -242,13 +302,13 @@ export default function ForgeSceneCanvas({
       const pin = cy(0.1, 2.6, brushedSteel, 20);
       pin.position.y = 0.1;
       st[3].add(pin);
-      const topRing = new THREE.Mesh(track(new THREE.TorusGeometry(0.9, 0.03, 8, 56)), limeTrim);
+      const topRing = new THREE.Mesh(track(new THREE.TorusGeometry(0.9, 0.035, 8, 56)), dynamicAccentMat);
       topRing.rotation.x = Math.PI / 2;
       topRing.position.y = -0.9 + 6 * 0.29 + 0.14;
       st[3].add(topRing);
     }
 
-    // 4: Leather weight bench + dumbbell
+    // 4: Weight bench + dumbbell
     st[4].add(bx(3.6, 0.32, 1.1, leatherPad));
     [-1.3, 1.3].forEach((x) => {
       const l = bx(0.16, 1, 0.9, brushedSteel);
@@ -256,22 +316,22 @@ export default function ForgeSceneCanvas({
       st[4].add(l);
     });
     {
-      const strip = bx(3.62, 0.03, 0.03, limeTrim);
+      const strip = bx(3.62, 0.035, 0.035, dynamicAccentMat);
       strip.position.set(0, 0.02, 0.56);
       st[4].add(strip);
-      const d = dumb(0.8, matteRubber);
+      const d = dumb(0.82, matteRubber, dynamicAccentMat);
       d.position.y = 0.55;
       st[4].add(d);
     }
 
     // 5: Heavy steel barbell
-    st[5].add(barbell([anodizedIron, matteRubber, gunmetal], limeTrim));
+    st[5].add(barbell([anodizedIron, matteRubber, gunmetal], dynamicAccentMat));
 
     // 6: Login precision gyroscope + steel padlock
     {
       const a = tor(2.7, 0.08, brushedSteel);
-      const b = tor(2.1, 0.08, gunmetal);
-      const c = tor(1.5, 0.07, limeTrim);
+      const b = tor(2.1, 0.08, dynamicSecondaryMat);
+      const c = tor(1.5, 0.075, dynamicAccentMat);
       const lk = new THREE.Group();
       const bd = bx(1, 0.8, 0.45, anodizedIron);
       const sh = new THREE.Mesh(track(new THREE.TorusGeometry(0.32, 0.07, 12, 24, Math.PI)), brushedSteel);
@@ -286,13 +346,13 @@ export default function ForgeSceneCanvas({
       });
     }
 
-    // 7: Register kettlebell + orbiting matte dumbbells
+    // 7: Register kettlebell + orbiting dumbbells
     {
-      const k = kb(0, 1.1, anodizedIron, limeTrim);
+      const k = kb(0, 1.1, anodizedIron, dynamicAccentMat);
       const o = new THREE.Group();
       st[7].add(k, o);
       for (let i = 0; i < 5; i++) {
-        const d = dumb(0.7, i % 2 === 0 ? matteRubber : gunmetal);
+        const d = dumb(0.7, i % 2 === 0 ? matteRubber : gunmetal, dynamicAccentMat);
         const ang = (i / 5) * Math.PI * 2;
         d.position.set(Math.cos(ang) * 3.2, 0, Math.sin(ang) * 3.2);
         d.rotation.y = -ang;
@@ -311,8 +371,8 @@ export default function ForgeSceneCanvas({
       const gs = (
         [
           [-1.6, 1.5, anodizedIron],
-          [0, 1.3, gunmetal],
-          [1.6, 1.1, limeTrim],
+          [0, 1.3, dynamicSecondaryMat],
+          [1.6, 1.1, dynamicAccentMat],
         ] as Array<[number, number, THREE.Material]>
       ).map(([y, r, m]) => {
         const o = new THREE.Mesh(track(new THREE.TorusGeometry(r, 0.4, 8, 8)), m);
@@ -332,7 +392,7 @@ export default function ForgeSceneCanvas({
     {
       const f = tor(2.4, 0.12, gunmetal);
       const h1 = bx(0.12, 1.3, 0.1, brushedSteel);
-      const h2 = bx(0.08, 1.9, 0.08, limeTrim);
+      const h2 = bx(0.08, 1.9, 0.08, dynamicAccentMat);
       h1.geometry.translate(0, 0.65, 0);
       h2.geometry.translate(0, 0.95, 0);
       const tk = new THREE.Group();
@@ -372,7 +432,7 @@ export default function ForgeSceneCanvas({
       cp.position.y = 1.65;
       tr.add(bs, sm, cp);
       [-1, 1].forEach((s) => {
-        const h = tor(0.35, 0.06, limeTrim, 24);
+        const h = tor(0.35, 0.06, dynamicAccentMat, 24);
         h.position.set(s * 0.85, 1.7, 0);
         tr.add(h);
       });
@@ -387,9 +447,9 @@ export default function ForgeSceneCanvas({
       const bl = new THREE.Group();
       const b1 = tor(1.3, 0.05, chromeTrim, 48);
       const b2 = tor(1.3, 0.05, chromeTrim, 48);
-      const rp = tor(3, 0.045, limeTrim, 80);
+      const rp = tor(3, 0.045, dynamicAccentMat, 80);
       b2.rotation.y = Math.PI / 2;
-      bl.add(new THREE.Mesh(track(new THREE.SphereGeometry(1.3, 32, 24)), matteRubber), b1, b2);
+      bl.add(new THREE.Mesh(track(new THREE.SphereGeometry(1.3, 32, 24)), anodizedIron), b1, b2);
       st[11].add(bl, rp);
       animations.push((t) => {
         bl.position.y = Math.abs(Math.sin(t * 0.0022)) * 1.8 - 0.4;
@@ -403,7 +463,7 @@ export default function ForgeSceneCanvas({
     {
       const bs = [0, 1, 2, 3, 4].map((i) => {
         const h = 1 + i * 0.7;
-        const b = bx(0.7, h, 0.7, i === 4 ? limeTrim : gunmetal);
+        const b = bx(0.7, h, 0.7, i === 4 ? dynamicAccentMat : gunmetal);
         b.geometry.translate(0, h / 2, 0);
         b.position.set(-1.8 + i * 0.9, -1.7, 0);
         st[12].add(b);
@@ -423,10 +483,10 @@ export default function ForgeSceneCanvas({
 
     // 13: Alerts brushed steel bell
     {
-      const bm = mt(0xc8ccd4, 0.9, 0.26);
+      const bm = mt(0xd8dde6, 0.9, 0.24);
       bm.side = THREE.DoubleSide;
       const bell = new THREE.Group();
-      const cl = new THREE.Mesh(track(new THREE.SphereGeometry(0.3, 16, 12)), limeTrim);
+      const cl = new THREE.Mesh(track(new THREE.SphereGeometry(0.3, 16, 12)), dynamicAccentMat);
       const tp = new THREE.Mesh(track(new THREE.SphereGeometry(0.18, 16, 12)), brushedSteel);
       cl.position.y = -1.15;
       tp.position.y = 1.5;
@@ -448,7 +508,7 @@ export default function ForgeSceneCanvas({
       });
     }
 
-    // Dark matte rubber gym tile floor + subtle studio pool
+    // Dark rubber gym tile floor + dynamic studio glow pool
     const mkTex = (size: number, draw: (ctx: CanvasRenderingContext2D, d: number) => void) => {
       const c = document.createElement("canvas");
       c.width = c.height = size;
@@ -460,13 +520,13 @@ export default function ForgeSceneCanvas({
     };
 
     const floorTex = mkTex(256, (ctx, d) => {
-      ctx.fillStyle = "#101114";
+      ctx.fillStyle = "#14161b";
       ctx.fillRect(0, 0, d, d);
       for (let i = 0; i < 2200; i++) {
-        ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.035})`;
+        ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.04})`;
         ctx.fillRect(Math.random() * d, Math.random() * d, 1.5, 1.5);
       }
-      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.strokeStyle = "rgba(255,255,255,0.1)";
       ctx.lineWidth = 3;
       ctx.strokeRect(0, 0, d, d);
     });
@@ -478,7 +538,7 @@ export default function ForgeSceneCanvas({
     const floorMat = new THREE.MeshStandardMaterial({
       map: floorTex,
       metalness: 0.25,
-      roughness: 0.65,
+      roughness: 0.6,
       transparent: true,
     });
     floorMat.onBeforeCompile = (shader) => {
@@ -497,17 +557,17 @@ export default function ForgeSceneCanvas({
 
     const poolTex = mkTex(128, (ctx, d) => {
       const g = ctx.createRadialGradient(d / 2, d / 2, 0, d / 2, d / 2, d / 2);
-      g.addColorStop(0, "rgba(255,255,255,.85)");
-      g.addColorStop(0.5, "rgba(255,255,255,.2)");
+      g.addColorStop(0, "rgba(255,255,255,.9)");
+      g.addColorStop(0.5, "rgba(255,255,255,.22)");
       g.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, d, d);
     });
     const poolMat = new THREE.MeshBasicMaterial({
       map: poolTex,
-      color: 0xffffff,
+      color: c1,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.28,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -524,7 +584,7 @@ export default function ForgeSceneCanvas({
     st.forEach((_, i) => {
       (
         [
-          [poolMat, 12, -1.88, 1],
+          [poolMat, 13, -1.88, 1],
           [shadeMat, 7, -1.885, 2],
         ] as Array<[THREE.MeshBasicMaterial, number, number, number]>
       ).forEach(([mat, w, y, order]) => {
@@ -550,9 +610,9 @@ export default function ForgeSceneCanvas({
     const particleMat = new THREE.PointsMaterial({
       map: poolTex,
       color: 0xf5f3f0,
-      size: 0.2,
+      size: 0.22,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.24,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -613,6 +673,7 @@ export default function ForgeSceneCanvas({
     observer.observe(canvas);
 
     let cur = 0;
+    let frame = 0;
     onProgress?.(100);
 
     const tick = (t: number) => {
@@ -633,14 +694,39 @@ export default function ForgeSceneCanvas({
           ? Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 1.1))
           : 0;
       const zoomFactor = 1 + (reducedMotion ? 0 : heroScroll * 0.15);
-      const baseZo = wide ? 11 : 17;
+      const baseZo = wide ? 10.5 : 16.5;
       const zo = baseZo / zoomFactor;
       camera.position.set(mx * 1.3, 1.5 - my * 0.7, z + zo);
       camera.lookAt(0, 0.2, z - 4);
 
       keyLight.position.set(3, 7, z + 6);
-      studioLeft.position.set(-7, 2.5, z - 2);
-      limeRim.position.set(7, 1.2, z + 2);
+      rm1.position.set(-7, 2.5, z - 2);
+      rm2.position.set(7, 1.4, z + 2);
+
+      // Smoothly transition equipment accent, studio lights, and environment fog/glow on scroll & route
+      const clamped = Math.max(0, Math.min(13, cur));
+      const i0 = Math.floor(clamped);
+      const i1 = Math.min(13, i0 + 1);
+      const frac = clamped - i0;
+
+      c1.copy(themeColors[i0].g1).lerp(themeColors[i1].g1, frac);
+      c2.copy(themeColors[i0].g2).lerp(themeColors[i1].g2, frac);
+      envCol.copy(themeColors[i0].env).lerp(themeColors[i1].env, frac);
+
+      rm1.color.copy(c1);
+      rm2.color.copy(c2);
+      poolMat.color.copy(c1);
+      dynamicAccentMat.color.copy(c1);
+      dynamicAccentMat.emissive.copy(c1);
+      dynamicSecondaryMat.color.copy(c2);
+      dynamicSecondaryMat.emissive.copy(c2);
+      fog.color.copy(envCol);
+
+      if (frame++ % 4 === 0) {
+        rootEl.style.setProperty("--g1", "#" + c1.getHexString());
+        rootEl.style.setProperty("--g2", "#" + c2.getHexString());
+        rootEl.style.setProperty("--env1", "#" + envCol.getHexString());
+      }
 
       floor.position.z = Math.round(z / 4) * 4;
       pools.forEach((m, i) => {
@@ -661,7 +747,7 @@ export default function ForgeSceneCanvas({
           -i * SP
         );
         g.rotation.y = (reducedMotion ? 0 : t * 0.00018) + d * 0.7 * parallaxSpeed;
-        g.scale.setScalar(0.82 + 0.18 * (1 - Math.min(1, Math.abs(d))));
+        g.scale.setScalar(0.84 + 0.16 * (1 - Math.min(1, Math.abs(d))));
       });
 
       if (!reducedMotion) {

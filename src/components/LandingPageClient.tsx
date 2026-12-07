@@ -348,7 +348,7 @@ export default function LandingPageClient({ isAuthenticated }: { isAuthenticated
             className="hero-ambient pointer-events-none absolute inset-0 -z-10 will-change-transform"
             style={{
               background:
-                "radial-gradient(55% 55% at 65% 42%, rgba(255, 255, 255, 0.045), transparent 70%), radial-gradient(45% 45% at 25% 75%, rgba(184, 255, 53, 0.03), transparent 72%)",
+                "radial-gradient(58% 58% at 72% 40%, color-mix(in srgb, var(--g1) 14%, transparent), transparent 70%), radial-gradient(50% 50% at 22% 72%, color-mix(in srgb, var(--g2) 12%, transparent), transparent 72%)",
             }}
           />
 
