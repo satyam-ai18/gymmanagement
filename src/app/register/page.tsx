@@ -59,6 +59,7 @@ export default function RegisterPage() {
               type="text"
               required
               minLength={2}
+              maxLength={80}
               value={gymName}
               onChange={(e) => setGymName(e.target.value)}
               placeholder="Apex Iron Fitness"
@@ -72,21 +73,26 @@ export default function RegisterPage() {
               type="text"
               required
               minLength={2}
+              maxLength={60}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => setName(e.target.value.replace(/[0-9]/g, ""))}
               placeholder="Aarya Sharma"
+              title="Letters only, no numbers"
               className="w-full bg-transparent border border-[var(--line)] text-[var(--fg)] p-[13px] mt-[6px] focus:outline-none focus:border-[var(--acc)]"
             />
           </label>
 
           <label className="block mt-4 text-[14px] text-[var(--mut)]">
-            Email
+            Gmail
             <input
               type="email"
               required
+              maxLength={100}
+              pattern="[^@\s]+@gmail\.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="owner@yourgym.com"
+              placeholder="owner@gmail.com"
+              title="Must end with @gmail.com"
               className="w-full bg-transparent border border-[var(--line)] text-[var(--fg)] p-[13px] mt-[6px] focus:outline-none focus:border-[var(--acc)]"
             />
           </label>

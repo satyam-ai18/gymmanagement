@@ -429,19 +429,26 @@ export default function MembersPage() {
               <label className="text-xs text-[var(--mut)]">Full Name *</label>
               <input
                 required
+                maxLength={60}
                 value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                onChange={(e) => setFullName(e.target.value.replace(/[0-9]/g, ""))}
                 placeholder="Rahul Verma"
+                title="Letters only, no numbers"
                 className="mt-1 w-full bg-transparent border border-[var(--line)] rounded-md px-3 py-1.5 text-[13px] text-[var(--fg)]"
               />
             </div>
             <div>
-              <label className="text-xs text-[var(--mut)]">Phone *</label>
+              <label className="text-xs text-[var(--mut)]">Mobile (10 digits) *</label>
               <input
                 required
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                pattern="[0-9]{10}"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+91 98765 00000"
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                placeholder="9876500000"
+                title="Enter 10 digit mobile number"
                 className="mt-1 w-full bg-transparent border border-[var(--line)] rounded-md px-3 py-1.5 text-[13px] text-[var(--fg)]"
               />
             </div>
@@ -449,13 +456,16 @@ export default function MembersPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-[var(--mut)]">Email *</label>
+              <label className="text-xs text-[var(--mut)]">Gmail *</label>
               <input
                 type="email"
                 required
+                maxLength={100}
+                pattern="[^@\s]+@gmail\.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="rahul@example.com"
+                placeholder="rahul@gmail.com"
+                title="Must end with @gmail.com"
                 className="mt-1 w-full bg-transparent border border-[var(--line)] rounded-md px-3 py-1.5 text-[13px] text-[var(--fg)]"
               />
             </div>

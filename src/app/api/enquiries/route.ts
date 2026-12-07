@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import { requireTenantUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { humanNameSchema, mobileSchema, optionalGmailSchema } from "@/lib/validators";
 import { z } from "zod";
 
 const createEnquirySchema = z.object({
-  full_name: z.string().trim().min(2).max(140),
-  phone: z.string().trim().min(7).max(32),
-  email: z.string().trim().max(160).optional().default(""),
-  source: z.string().trim().min(2).max(64).default("Walk-in"),
-  interest: z.string().trim().min(2).max(120).default("Monthly Membership"),
-  notes: z.string().trim().max(500).optional().default(""),
+  full_name: humanNameSchema("Full name", 60),
+  phone: mobileSchema,
+  email: optionalGmailSchema,
+  source: z.string().trim().min(2).max(40).default("Walk-in"),
+  interest: z.string().trim().min(2).max(60).default("Monthly Membership"),
+  notes: z.string().trim().max(200).optional().default(""),
 });
 
 export async function GET() {

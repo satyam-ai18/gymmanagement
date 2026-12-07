@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { query } from "@/lib/db";
 import { requireTenantUser } from "@/lib/auth";
+import { gmailSchema, humanNameSchema, optionalMobileSchema } from "@/lib/validators";
 
 const createStaffSchema = z.object({
-  full_name: z.string().trim().min(2).max(140),
-  email: z.string().trim().email().max(160),
-  phone: z.string().trim().max(40).optional().default(""),
-  role_title: z.string().trim().min(2).max(80).optional().default("Front Desk"),
+  full_name: humanNameSchema("Full name", 60),
+  email: gmailSchema,
+  phone: optionalMobileSchema,
+  role_title: z.string().trim().min(2).max(50).optional().default("Front Desk"),
 });
 
 export async function GET() {

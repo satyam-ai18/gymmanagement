@@ -40,11 +40,37 @@ describe("GymOS Core Modules", () => {
 
     const validMember = createMemberSchema.safeParse({
       full_name: "Test Athlete",
-      email: "athlete@example.com",
+      email: "athlete@gmail.com",
       phone: "9876543210",
       plan_id: 1,
     });
     expect(validMember.success).toBe(true);
+
+    // Reject digits in name, >10 digit mobile, and non-@gmail.com email
+    expect(
+      createMemberSchema.safeParse({
+        full_name: "Test 123",
+        email: "athlete@gmail.com",
+        phone: "9876543210",
+        plan_id: 1,
+      }).success
+    ).toBe(false);
+    expect(
+      createMemberSchema.safeParse({
+        full_name: "Test Athlete",
+        email: "athlete@gmail.com",
+        phone: "98765432101",
+        plan_id: 1,
+      }).success
+    ).toBe(false);
+    expect(
+      createMemberSchema.safeParse({
+        full_name: "Test Athlete",
+        email: "athlete@example.com",
+        phone: "9876543210",
+        plan_id: 1,
+      }).success
+    ).toBe(false);
   });
 
   it("seeds PostgreSQL schema with admin, plans, and members", async () => {

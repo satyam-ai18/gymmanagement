@@ -67,26 +67,37 @@ export default function StaffPage() {
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <input
             required
+            maxLength={60}
             placeholder="Full name"
+            title="Letters only, no numbers"
             value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
+            onChange={(e) => setFullName(e.target.value.replace(/[0-9]/g, ""))}
             className="bg-transparent border border-[var(--line)] p-2.5 text-sm text-[var(--fg)]"
           />
           <input
             required
             type="email"
-            placeholder="Email"
+            maxLength={100}
+            pattern="[^@\s]+@gmail\.com"
+            placeholder="staff@gmail.com"
+            title="Must end with @gmail.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="bg-transparent border border-[var(--line)] p-2.5 text-sm text-[var(--fg)]"
           />
           <input
-            placeholder="Phone"
+            type="tel"
+            inputMode="numeric"
+            maxLength={10}
+            pattern="[0-9]{10}"
+            placeholder="10-digit mobile"
+            title="Enter 10 digit mobile number"
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
             className="bg-transparent border border-[var(--line)] p-2.5 text-sm text-[var(--fg)]"
           />
           <input
+            maxLength={50}
             placeholder="Role (e.g. Front Desk)"
             value={roleTitle}
             onChange={(e) => setRoleTitle(e.target.value)}

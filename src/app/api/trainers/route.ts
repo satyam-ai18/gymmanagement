@@ -2,14 +2,15 @@ import { NextResponse } from "next/server";
 import { requireTenantUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { dispatchGymNotification } from "@/lib/notifications";
+import { gmailSchema, humanNameSchema, mobileSchema } from "@/lib/validators";
 import { z } from "zod";
 
 const createTrainerSchema = z.object({
-  full_name: z.string().trim().min(2).max(140),
-  email: z.string().trim().email().max(160),
-  phone: z.string().trim().min(7).max(32),
-  specialty: z.string().trim().min(2).max(120),
-  shift: z.string().trim().min(2).max(64),
+  full_name: humanNameSchema("Full name", 60),
+  email: gmailSchema,
+  phone: mobileSchema,
+  specialty: z.string().trim().min(2).max(60),
+  shift: z.string().trim().min(2).max(40),
   status: z.enum(["active", "on_leave", "inactive"]).optional().default("active"),
 });
 

@@ -21,9 +21,8 @@ interface AttendanceLog {
   method: "desk" | "qr" | "manual" | string;
 }
 
-const METHOD_OPTIONS: Array<{ value: "desk" | "qr" | "manual"; label: string }> = [
+const METHOD_OPTIONS: Array<{ value: "desk" | "manual"; label: string }> = [
   { value: "desk", label: "Front desk" },
-  { value: "qr", label: "QR code" },
   { value: "manual", label: "Phone" },
 ];
 
@@ -69,7 +68,7 @@ export default function AttendancePage() {
   const [searchQ, setSearchQ] = useState("");
   const [filterMethod, setFilterMethod] = useState("all");
   const [memberInput, setMemberInput] = useState("");
-  const [method, setMethod] = useState<"desk" | "qr" | "manual">("desk");
+  const [method, setMethod] = useState<"desk" | "manual">("desk");
   const [toastMsg, setToastMsg] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
