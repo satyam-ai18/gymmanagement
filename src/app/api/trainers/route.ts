@@ -1,5 +1,6 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { requireTenantUser } from "@/lib/auth";
+import { hashPassword, requireTenantUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { dispatchGymNotification } from "@/lib/notifications";
 import { gmailSchema, humanNameSchema, mobileSchema } from "@/lib/validators";
@@ -27,8 +28,8 @@ export async function GET() {
 export async function POST(request: Request) {
   const { user, error } = await requireTenantUser();
   if (error) return error;
-  if (user.role === "trainer") {
-    return NextResponse.json({ error: "Forbidden: Admin or staff role required" }, { status: 403 });
+  if (user.role !== "admin" && user.role !== "gym_admin") {
+    return NextResponse.json({ error: "Forbidden: Admin role required" }, { status: 403 });
   }
 
   const body = await request.json();
@@ -42,12 +43,38 @@ export async function POST(request: Request) {
 
   try {
     const d = parsed.data;
+    const email = d.email.toLowerCase();
     const inserted = await query(
       `INSERT INTO trainers (gym_id, full_name, email, phone, specialty, shift, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-      [user.gymId, d.full_name, d.email.toLowerCase(), d.phone, d.specialty, d.shift, d.status]
+      [user.gymId, d.full_name, email, d.phone, d.specialty, d.shift, d.status]
     );
-    return NextResponse.json({ trainer: inserted.rows[0] }, { status: 201 });
+
+    let trainerLogin: { email: string; temporaryPassword: string; gymName: string } | null = null;
+    const existingUser = await query<{ id: number }>(
+      "SELECT id FROM users WHERE LOWER(email) = $1 LIMIT 1",
+      [email]
+    );
+    if (existingUser.rows.length === 0) {
+      const temporaryPassword = crypto.randomBytes(6).toString("base64url").slice(0, 8);
+      const pwHash = await hashPassword(temporaryPassword);
+      await query(
+        `INSERT INTO users (name, email, password_hash, role, gym_id, must_change_password)
+         VALUES ($1, $2, $3, 'trainer', $4, TRUE)`,
+        [d.full_name, email, pwHash, user.gymId]
+      );
+      const gymRow = await query<{ name: string }>(
+        "SELECT name FROM gyms WHERE id = $1 LIMIT 1",
+        [user.gymId]
+      );
+      trainerLogin = {
+        email,
+        temporaryPassword,
+        gymName: gymRow.rows[0]?.name || "Iron House Gym",
+      };
+    }
+
+    return NextResponse.json({ trainer: inserted.rows[0], trainerLogin }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Trainer email already exists in your gym" }, { status: 409 });
   }

@@ -26,6 +26,13 @@ export default function TrainersPage() {
   const [specialty, setSpecialty] = useState("Strength & Conditioning");
   const [shift, setShift] = useState("Morning (6 AM - 2 PM)");
   const [error, setError] = useState("");
+  const [createdLogin, setCreatedLogin] = useState<{
+    name: string;
+    email: string;
+    temporaryPassword: string;
+    gymName: string;
+  } | null>(null);
+  const [copyMsg, setCopyMsg] = useState("");
 
   async function load() {
     const res = await fetch("/api/trainers");
@@ -50,7 +57,17 @@ export default function TrainersPage() {
       setError(data.error || "Failed to add trainer");
       return;
     }
+    const trainerName = fullName.trim() || data.trainer?.full_name || "Trainer";
     setShowModal(false);
+    if (data.trainerLogin?.email && data.trainerLogin?.temporaryPassword) {
+      setCopyMsg("");
+      setCreatedLogin({
+        name: trainerName,
+        email: data.trainerLogin.email,
+        temporaryPassword: data.trainerLogin.temporaryPassword,
+        gymName: data.trainerLogin.gymName || "Your Gym",
+      });
+    }
     setFullName("");
     setEmail("");
     setPhone("");
@@ -144,28 +161,41 @@ export default function TrainersPage() {
             <label className="text-xs text-[var(--mut)]">Full Name *</label>
             <input
               required
+              maxLength={60}
+              title="Letters only, no numbers"
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => setFullName(e.target.value.replace(/[0-9]/g, ""))}
+              placeholder="Vikram Singh"
               className="mt-1 w-full bg-transparent border border-[var(--line)] rounded-md px-3 py-1.5 text-[13px] text-[var(--fg)]"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-[var(--mut)]">Email *</label>
+              <label className="text-xs text-[var(--mut)]">Gmail *</label>
               <input
                 type="email"
                 required
+                maxLength={100}
+                pattern="[^@\s]+@gmail\.com"
+                title="Must end with @gmail.com"
+                placeholder="vikram@gmail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="mt-1 w-full bg-transparent border border-[var(--line)] rounded-md px-3 py-1.5 text-[13px] text-[var(--fg)]"
               />
             </div>
             <div>
-              <label className="text-xs text-[var(--mut)]">Phone *</label>
+              <label className="text-xs text-[var(--mut)]">Mobile (10 digits) *</label>
               <input
                 required
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                pattern="[0-9]{10}"
+                title="Enter 10 digit mobile number"
+                placeholder="9876543210"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                 className="mt-1 w-full bg-transparent border border-[var(--line)] rounded-md px-3 py-1.5 text-[13px] text-[var(--fg)]"
               />
             </div>
@@ -204,6 +234,72 @@ export default function TrainersPage() {
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* One-time Trainer Login Credentials Modal */}
+      <Modal
+        open={Boolean(createdLogin)}
+        onClose={() => setCreatedLogin(null)}
+        title="Trainer Login Created"
+        subtitle="Share this once. The trainer can sign in and scan the Gate QR for check-in/check-out."
+      >
+        {createdLogin && (() => {
+          const loginUrl =
+            typeof window !== "undefined" ? `${window.location.origin}/login` : "/login";
+          const inviteText = `Hi ${createdLogin.name}, welcome to ${createdLogin.gymName} 💪\nYour GYMTRIX trainer account is ready.\n\nLink: ${loginUrl}\nEmail: ${createdLogin.email}\nTemporary password: ${createdLogin.temporaryPassword}\n\nSign in once and set your own password. Then you can view your clients and scan the Gate QR to check in/out.`;
+          return (
+            <div className="space-y-3 text-sm">
+              <div className="rounded-md border border-[var(--line)] bg-white/[0.02] p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-[var(--mut)]">Login email</span>
+                  <code className="font-mono text-xs text-[var(--acc)] select-all">
+                    {createdLogin.email}
+                  </code>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-[var(--mut)]">Temporary password</span>
+                  <code className="font-mono text-xs px-2 py-0.5 rounded bg-black/40 border border-[var(--line)] text-white select-all">
+                    {createdLogin.temporaryPassword}
+                  </code>
+                </div>
+              </div>
+              <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed bg-white/[0.03] border border-[var(--line)] rounded-lg p-3.5 text-[var(--fg)] select-all">
+                {inviteText}
+              </pre>
+              <p className="text-xs text-amber-300">
+                This temporary password is shown only once and cannot be retrieved later.
+              </p>
+              <div className="pt-2 flex items-center justify-between gap-2 border-t border-[var(--line)]">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (navigator.clipboard) {
+                        navigator.clipboard
+                          .writeText(inviteText)
+                          .then(() => setCopyMsg("Copied"))
+                          .catch(() => setCopyMsg("Select the text and copy it"));
+                      } else {
+                        setCopyMsg("Select the text and copy it");
+                      }
+                    }}
+                    className="px-3.5 py-1.5 rounded-md text-xs font-medium border border-[var(--line)] text-[var(--fg)] hover:border-[var(--fg)] cursor-pointer"
+                  >
+                    Copy message
+                  </button>
+                  {copyMsg && <span className="hud-mono text-[var(--acc)]">{copyMsg}</span>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCreatedLogin(null)}
+                  className="px-4 py-1.5 rounded-md text-xs font-semibold bg-[var(--acc)] text-[var(--acc-fg)] cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          );
+        })()}
       </Modal>
     </div>
   );

@@ -26,6 +26,7 @@ import {
   Building2,
   UserCheck,
   QrCode,
+  ScanLine,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { SessionUser } from "@/lib/auth";
@@ -40,6 +41,7 @@ const NAV_GROUPS = [
       { href: "/dashboard/plans", label: "Plans", icon: Award },
       { href: "/dashboard/attendance", label: "Attendance", icon: CalendarCheck },
       { href: "/dashboard/gate", label: "Gate QR", icon: QrCode },
+      { href: "/scan", label: "Scan Gate QR", icon: ScanLine },
       { href: "/dashboard/payments", label: "Payments", icon: CreditCard },
     ],
   },
@@ -115,7 +117,7 @@ export default function DashboardShell({
 
   const allItems = NAV_GROUPS.flatMap((g) => g.items);
   const currentTitle =
-    allItems.find((n) => isActive(n.href))?.label || "GymOS";
+    allItems.find((n) => isActive(n.href))?.label || "GYMTRIX";
 
   return (
     <div className="min-h-screen text-[var(--fg)] flex relative">
@@ -127,15 +129,21 @@ export default function DashboardShell({
       >
         <div className="h-14 px-3.5 flex items-center justify-between border-b border-[var(--line)]">
           <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 border border-[var(--acc)] bg-[color-mix(in_srgb,var(--acc)_12%,transparent)] flex items-center justify-center text-[var(--acc)] shrink-0">
-              <Dumbbell className="w-4 h-4" />
-            </div>
+            <img
+              src="/assets/icons/gymtrix-logo.png"
+              alt="GYMTRIX"
+              className="w-7 h-7 rounded object-cover shrink-0"
+            />
             {!collapsed && (
               <div className="truncate">
                 <span className="font-bold tracking-[0.14em] text-xs uppercase text-[var(--fg)]">
-                  GymOS
+                  GYMTRIX
                 </span>
-                <span className="ml-1.5 hud-mono text-[var(--acc)]">3D</span>
+                {user.gymName && (
+                  <span className="block text-[10px] text-[var(--acc)] truncate">
+                    {user.gymName}
+                  </span>
+                )}
               </div>
             )}
           </Link>

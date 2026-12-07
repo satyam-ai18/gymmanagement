@@ -19,7 +19,7 @@ export function ForgePersistentShell({ children }: { children: React.ReactNode }
   const isHome = pathname === "/";
 
   const [mounted, setMounted] = useState(false);
-  const [loadPct, setLoadPct] = useState(0);
+  const [loadPct, setLoadPct] = useState(1);
   const [loaderDone, setLoaderDone] = useState(false);
   const [cursorActive, setCursorActive] = useState(false);
   const cursorRef = useRef<HTMLDivElement | null>(null);
@@ -30,17 +30,29 @@ export function ForgePersistentShell({ children }: { children: React.ReactNode }
     return () => cancelAnimationFrame(id);
   }, []);
 
-  // Auto-dismiss loader smoothly once real asset progress hits 100
+  // Smooth 1 -> 100 progress animation completing inside 1 second
   useEffect(() => {
     if (!isHome) {
       setLoaderDone(true);
       return;
     }
-    if (loadPct >= 100 && !loaderDone) {
-      const timer = setTimeout(() => setLoaderDone(true), 320);
-      return () => clearTimeout(timer);
-    }
-  }, [isHome, loadPct, loaderDone]);
+    const start = performance.now();
+    const duration = 780;
+    let raf = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 2.4);
+      const nextVal = Math.max(1, Math.min(100, Math.round(1 + eased * 99)));
+      setLoadPct(nextVal);
+      if (t < 1) {
+        raf = requestAnimationFrame(step);
+      } else {
+        setTimeout(() => setLoaderDone(true), 120);
+      }
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [isHome]);
 
   // Lenis smooth scroll on public pages synced with GSAP ScrollTrigger
   useEffect(() => {
@@ -105,7 +117,12 @@ export function ForgePersistentShell({ children }: { children: React.ReactNode }
           role="status"
           aria-live="polite"
         >
-          <span className="hud-mono">GYMOS // LOADING THE FLOOR</span>
+          <img
+            src="/assets/icons/gymtrix-logo.png"
+            alt="GYMTRIX"
+            className="h-14 w-auto object-contain"
+          />
+          <span className="hud-mono">GYMTRIX // LOADING THE FLOOR</span>
           <div className="text-[clamp(64px,16vw,150px)] font-bold leading-none text-[var(--acc)] tabular-nums">
             {String(loadPct).padStart(3, "0")}
           </div>

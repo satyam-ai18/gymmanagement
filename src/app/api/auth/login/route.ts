@@ -74,10 +74,11 @@ export async function POST(request: Request) {
       must_change_password: boolean;
       member_must_change_password: boolean | null;
       gym_status: string;
+      gym_name: string;
     }>(
       `SELECT u.id, u.name, u.email, u.password_hash, u.role, u.gym_id, u.member_id,
               u.must_change_password, m.must_change_password AS member_must_change_password,
-              g.status AS gym_status
+              g.status AS gym_status, g.name AS gym_name
        FROM users u
        JOIN gyms g ON g.id = u.gym_id
        LEFT JOIN members m ON m.id = u.member_id AND m.gym_id = u.gym_id
@@ -118,6 +119,7 @@ export async function POST(request: Request) {
       email: user.email,
       role: user.role,
       gymId: user.gym_id,
+      gymName: user.gym_name,
       memberId: user.member_id,
       mustChangePassword,
     };

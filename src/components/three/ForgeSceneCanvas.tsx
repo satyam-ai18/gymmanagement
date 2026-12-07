@@ -693,8 +693,8 @@ export default function ForgeSceneCanvas({
         fixedIdx === null && typeof window !== "undefined"
           ? Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 1.1))
           : 0;
-      const zoomFactor = 1 + (reducedMotion ? 0 : heroScroll * 0.15);
-      const baseZo = wide ? 10.5 : 16.5;
+      const zoomFactor = 1 + (reducedMotion ? 0 : heroScroll * (wide ? 0.15 : 0.04));
+      const baseZo = wide ? 10.5 : 24.5;
       const zo = baseZo / zoomFactor;
       camera.position.set(mx * 1.3, 1.5 - my * 0.7, z + zo);
       camera.lookAt(0, 0.2, z - 4);

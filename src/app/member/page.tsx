@@ -20,6 +20,7 @@ interface MemberMeData {
     workout_notes: string | null;
     diet_title: string | null;
     diet_meals: string | null;
+    gym_name?: string;
   };
   visitDays: number[];
   visitsThisMonth: number;
@@ -96,12 +97,14 @@ export default function MemberDashboardPage() {
     <div className="relative z-10 max-w-[1000px] mx-auto px-4 sm:px-5 py-6 sm:py-8 pb-16 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="hud-mono">Member login // /member</div>
+          <div className="hud-mono text-[var(--acc)]">
+            GYMTRIX // {m.gym_name || "Member Floor"}
+          </div>
           <h1 className="mt-1 text-[clamp(26px,3.2vw,38px)] font-bold tracking-[-0.02em]">
             Hello, {m.full_name}
           </h1>
           <p className="text-sm text-[var(--mut)]">
-            {m.member_code} · Only your own details appear here.
+            {m.member_code} · {m.gym_name ? `${m.gym_name} · ` : ""}Only your own details appear here.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -109,7 +112,7 @@ export default function MemberDashboardPage() {
             href="/scan"
             className="bg-[var(--acc)] text-[var(--acc-fg)] rounded-[10px] px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em]"
           >
-            Scan Gate QR
+            Scan Gate QR (Check In / Out)
           </Link>
           <button
             type="button"

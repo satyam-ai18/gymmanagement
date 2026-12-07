@@ -16,18 +16,18 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GymOS — Multi-Gym 3D Operating System",
+  title: "GYMTRIX — Multi-Gym 3D Operating System",
   description:
-    "Multi-tenant gym management platform: memberships, plans, trainers, attendance, billing, and real-time Web Push notifications.",
+    "Multi-tenant gym management platform: memberships, plans, trainers, attendance, Gate QR, and billing.",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: "/assets/icons/gymos-mark.svg",
-    apple: "/assets/icons/gymos-mark.svg",
+    icon: "/assets/icons/gymtrix-logo.png",
+    apple: "/assets/icons/gymtrix-logo.png",
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "GymOS",
+    title: "GYMTRIX",
   },
 };
 

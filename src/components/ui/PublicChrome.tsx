@@ -5,13 +5,14 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 export const CONTACT_CONFIG = {
-  email: "hello@gymos.in",
+  contactName: "Satyam",
+  email: "satyam@gymtrix.in",
   phone: "+91 00000 00000",
   phoneHref: "tel:+910000000000",
   whatsappUrl: "https://wa.me/910000000000",
-  instagramLabel: "Instagram @gymos",
-  instagramUrl: "https://instagram.com/gymos",
-  address: "Your city, India",
+  instagramLabel: "Instagram @gymtrix",
+  instagramUrl: "https://instagram.com/gymtrix",
+  address: "India",
 };
 
 const NAV_LINKS = [
@@ -35,9 +36,14 @@ export function PublicHeader() {
       <Link
         href="/"
         onClick={() => setMenuOpen(false)}
-        className="flex items-center gap-3 whitespace-nowrap font-bold tracking-[0.2em] text-xs uppercase text-[var(--fg)] mr-auto"
+        className="flex items-center gap-2.5 whitespace-nowrap font-bold tracking-[0.2em] text-xs uppercase text-[var(--fg)] mr-auto"
       >
-        <span>GYMOS</span>
+        <img
+          src="/assets/icons/gymtrix-logo.png"
+          alt="GYMTRIX"
+          className="h-7 w-7 rounded object-cover"
+        />
+        <span>GYMTRIX</span>
         <span className="hud-mono border border-[var(--line)] px-[9px] py-[5px] max-[800px]:hidden">
           Multi-gym SaaS
         </span>
@@ -105,8 +111,13 @@ export function PublicFooter() {
     >
       <div className="grid grid-cols-1 min-[801px]:grid-cols-[1.4fr_1fr_1.2fr] gap-[28px] min-[801px]:gap-[40px] max-w-[1000px]">
         <div>
-          <div className="font-bold tracking-[0.2em] text-xs uppercase text-[var(--fg)]">
-            GYMOS
+          <div className="flex items-center gap-2.5 font-bold tracking-[0.2em] text-xs uppercase text-[var(--fg)]">
+            <img
+              src="/assets/icons/gymtrix-logo.png"
+              alt="GYMTRIX"
+              className="h-7 w-7 rounded object-cover"
+            />
+            <span>GYMTRIX</span>
           </div>
           <p className="mt-3 text-[var(--mut)] text-sm leading-[1.6] max-w-[320px]">
             Easy software to run any gym. Members, payments, trainers, attendance and a leaderboard
@@ -147,6 +158,9 @@ export function PublicFooter() {
 
         <div>
           <h4 className="hud-mono mb-[14px]">Contact us</h4>
+          <p className="text-[var(--fg)] font-semibold py-[4px] text-sm">
+            {CONTACT_CONFIG.contactName}
+          </p>
           <a
             href={`mailto:${CONTACT_CONFIG.email}`}
             className="block text-[var(--fg)] hover:text-[var(--acc)] py-[5px] text-sm"
@@ -180,7 +194,7 @@ export function PublicFooter() {
       </div>
 
       <div className="mt-[40px] pt-[18px] border-t border-[var(--line)] flex justify-between gap-3 flex-wrap max-w-[1000px] hud-mono">
-        <span>© 2026 GYMOS. All rights reserved.</span>
+        <span>© 2026 GYMTRIX. All rights reserved.</span>
         <span>Privacy · Terms</span>
       </div>
     </footer>

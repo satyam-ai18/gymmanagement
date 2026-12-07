@@ -1,17 +1,17 @@
 {
-  "name": "GymOS — Gym Management System",
-  "short_name": "GymOS",
-  "description": "Professional gym operations, member management, attendance, billing, and real-time notifications.",
+  "name": "GYMTRIX — Multi-Gym Management System",
+  "short_name": "GYMTRIX",
+  "description": "Professional gym operations, member management, attendance, Gate QR, and billing.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b0c0f",
-  "theme_color": "#0b0c0f",
+  "background_color": "#08090B",
+  "theme_color": "#08090B",
   "icons": [
     {
-      "src": "/assets/icons/gymos-mark.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/assets/icons/gymtrix-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

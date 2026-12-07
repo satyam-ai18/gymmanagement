@@ -12,6 +12,7 @@ export interface SessionUser {
   email: string;
   role: "super_admin" | "gym_admin" | "admin" | "staff" | "trainer" | "member";
   gymId: number;
+  gymName?: string;
   memberId?: number | null;
   mustChangePassword?: boolean;
 }
@@ -37,6 +38,7 @@ export async function signSessionToken(user: SessionUser): Promise<string> {
     email: user.email,
     role: user.role,
     gymId: user.gymId,
+    gymName: user.gymName ?? "",
     memberId: user.memberId ?? null,
     mustChangePassword: Boolean(user.mustChangePassword),
   })
@@ -81,6 +83,7 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
       email: String(payload.email),
       role,
       gymId,
+      gymName: payload.gymName ? String(payload.gymName) : undefined,
       memberId: payload.memberId ? Number(payload.memberId) : null,
       mustChangePassword: Boolean(payload.mustChangePassword),
     };
@@ -114,9 +117,10 @@ export async function requireTenantUser(): Promise<
     must_change_password: boolean;
     member_must_change_password: boolean | null;
     gym_status: string;
+    gym_name: string;
   }>(
     `SELECT u.id, u.name, u.email, u.role, u.gym_id, u.member_id, u.must_change_password,
-            m.must_change_password AS member_must_change_password, g.status AS gym_status
+            m.must_change_password AS member_must_change_password, g.status AS gym_status, g.name AS gym_name
      FROM users u
      JOIN gyms g ON g.id = u.gym_id
      LEFT JOIN members m ON m.id = u.member_id AND m.gym_id = u.gym_id
@@ -157,6 +161,7 @@ export async function requireTenantUser(): Promise<
       email: row.email,
       role: row.role,
       gymId: row.gym_id,
+      gymName: row.gym_name,
       memberId: row.member_id,
       mustChangePassword,
     },
@@ -184,9 +189,10 @@ export async function requireActiveGymAccount(options?: {
     must_change_password: boolean;
     member_must_change_password: boolean | null;
     gym_status: string;
+    gym_name: string;
   }>(
     `SELECT u.id, u.name, u.email, u.role, u.gym_id, u.member_id, u.must_change_password,
-            m.must_change_password AS member_must_change_password, g.status AS gym_status
+            m.must_change_password AS member_must_change_password, g.status AS gym_status, g.name AS gym_name
      FROM users u
      JOIN gyms g ON g.id = u.gym_id
      LEFT JOIN members m ON m.id = u.member_id AND m.gym_id = u.gym_id
@@ -224,6 +230,7 @@ export async function requireActiveGymAccount(options?: {
       email: row.email,
       role: row.role,
       gymId: row.gym_id,
+      gymName: row.gym_name,
       memberId: row.member_id,
       mustChangePassword,
     },

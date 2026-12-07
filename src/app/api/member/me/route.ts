@@ -26,14 +26,17 @@ export async function GET() {
     workout_notes: string | null;
     diet_title: string | null;
     diet_meals: string | null;
+    gym_name: string;
   }>(
     `SELECT m.id, m.member_code, m.full_name, m.email, m.gender, m.status,
             m.join_date::text, m.expiry_date::text,
             p.name AS plan_name, p.duration_days,
             t.full_name AS trainer_name,
             w.title AS workout_title, w.exercises_summary AS workout_notes,
-            d.title AS diet_title, d.meals_summary AS diet_meals
+            d.title AS diet_title, d.meals_summary AS diet_meals,
+            g.name AS gym_name
      FROM members m
+     JOIN gyms g ON g.id = m.gym_id
      LEFT JOIN membership_plans p ON p.id = m.plan_id AND p.gym_id = m.gym_id
      LEFT JOIN trainers t ON t.id = m.trainer_id AND t.gym_id = m.gym_id
      LEFT JOIN workout_plans w ON w.id = m.workout_plan_id AND w.gym_id = m.gym_id

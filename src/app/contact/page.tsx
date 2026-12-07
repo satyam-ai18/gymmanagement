@@ -64,6 +64,16 @@ export default function ContactPage() {
 
           <div>
             <div className="grid grid-cols-[44px_1fr] py-[18px] border-t border-[var(--line)]">
+              <span className="hud-mono pt-1">00</span>
+              <span>
+                <h3 className="text-[clamp(19px,1.8vw,24px)] font-semibold mb-1.5">Contact</h3>
+                <p className="text-[15px] leading-[1.5] text-[var(--fg)] font-semibold">
+                  {CONTACT_CONFIG.contactName}
+                </p>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-[44px_1fr] py-[18px] border-t border-[var(--line)]">
               <span className="hud-mono pt-1">01</span>
               <span>
                 <h3 className="text-[clamp(19px,1.8vw,24px)] font-semibold mb-1.5">Email</h3>

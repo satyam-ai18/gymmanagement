@@ -93,8 +93,8 @@ const BENEFITS_STATS = [
 
 const FAQS = [
   {
-    q: "What is GymOS?",
-    a: "GymOS is a multi-gym operating system that brings members, rotating gate QR attendance, payments, trainers, workouts, diets, and leaderboards into one dark-mode workspace.",
+    q: "What is GYMTRIX?",
+    a: "GYMTRIX is a multi-gym operating system that brings members, rotating gate QR attendance, payments, trainers, workouts, diets, and leaderboards into one dark-mode workspace.",
   },
   {
     q: "How does the Gate QR attendance work?",
