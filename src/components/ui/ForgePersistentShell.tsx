@@ -102,7 +102,7 @@ export function ForgePersistentShell({ children }: { children: React.ReactNode }
 
   return (
     <>
-      {false && mounted && (
+      {mounted && (
         <ForgeSceneCanvas
           dimmed={isDashboard}
           routeKey={pathname || "/"}
