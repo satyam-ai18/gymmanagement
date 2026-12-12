@@ -96,26 +96,28 @@ select option {
   color: var(--fg);
 }
 
-.hud-mono {
-  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mut);
-}
+@layer components {
+  .hud-mono {
+    font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mut);
+  }
 
-.glass-card {
-  background: color-mix(in srgb, var(--bg) 74%, transparent);
-  border: 1px solid var(--line);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
+  .glass-card {
+    background: color-mix(in srgb, var(--bg) 74%, transparent);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
 
-.glass-card-hot {
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
-  border: 1px solid var(--acc);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  .glass-card-hot {
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    border: 1px solid var(--acc);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
 }
 
 .btn-sweep {

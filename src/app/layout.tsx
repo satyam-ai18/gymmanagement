@@ -16,7 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GYMTRIX — Multi-Gym 3D Operating System",
+  title: "GYMTRIX — Precision Gym Management & Gate QR Platform",
   description:
     "Multi-tenant gym management platform: memberships, plans, trainers, attendance, Gate QR, and billing.",
   manifest: "/manifest.webmanifest",

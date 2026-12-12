@@ -31,12 +31,12 @@ export function PublicHeader() {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-4 px-4 sm:px-7 py-3.5 whitespace-nowrap bg-[color-mix(in_srgb,var(--bg)_80%,transparent)] backdrop-blur-md border-b border-[var(--line)]/40"
+      className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-4 px-4 sm:px-8 lg:px-14 py-3.5 whitespace-nowrap bg-[#07080a]/75 backdrop-blur-xl border-b border-white/[0.07]"
     >
       <Link
         href="/"
         onClick={() => setMenuOpen(false)}
-        className="flex items-center gap-2.5 whitespace-nowrap font-bold tracking-[0.2em] text-xs uppercase text-[var(--fg)] mr-auto"
+        className="flex items-center gap-2.5 whitespace-nowrap font-bold tracking-[0.2em] text-xs uppercase text-[#f4f2ed] mr-auto"
       >
         <img
           src="/assets/icons/gymtrix-logo.png"
@@ -44,9 +44,6 @@ export function PublicHeader() {
           className="h-7 w-7 rounded object-cover"
         />
         <span>GYMTRIX</span>
-        <span className="hud-mono border border-[var(--line)] px-[9px] py-[5px] max-[800px]:hidden">
-          Multi-gym SaaS
-        </span>
       </Link>
 
       <button
@@ -55,7 +52,7 @@ export function PublicHeader() {
         aria-expanded={menuOpen}
         aria-controls="public-nav"
         onClick={() => setMenuOpen((o) => !o)}
-        className="hidden max-[1100px]:block border border-[var(--line)] bg-transparent text-[var(--fg)] px-[14px] py-[9px] hud-mono cursor-pointer"
+        className="hidden max-[1100px]:block rounded-md border border-white/[0.14] bg-[#0e1015]/80 text-[#f4f2ed] px-3.5 py-2 hud-mono cursor-pointer hover:border-white/30 transition-colors"
       >
         {menuOpen ? "Close" : "Menu"}
       </button>
@@ -94,7 +91,7 @@ export function PublicHeader() {
         <Link
           href="/register"
           onClick={() => setMenuOpen(false)}
-          className="text-[var(--acc)] border border-[var(--acc)] px-[14px] py-[9px] text-center hover:bg-[var(--acc)] hover:text-[var(--acc-fg)] transition-colors"
+          className="rounded-md bg-[#c8ff3d] text-[#07080a] font-semibold px-4 py-2 text-center hover:bg-[#d6ff66] transition-colors"
         >
           Open account
         </Link>
@@ -107,9 +104,9 @@ export function PublicFooter() {
   return (
     <footer
       id="ft"
-      className="relative z-10 border-t border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_84%,transparent)] backdrop-blur-[14px] px-4 sm:px-6 py-[40px] pb-[28px] lg:pt-[56px] lg:pr-[56px] lg:pb-[32px] lg:pl-[180px]"
+      className="relative z-10 border-t border-white/[0.08] bg-[#07080a]/85 backdrop-blur-xl py-12 px-4 sm:px-8 lg:px-14"
     >
-      <div className="grid grid-cols-1 min-[801px]:grid-cols-[1.4fr_1fr_1.2fr] gap-[28px] min-[801px]:gap-[40px] max-w-[1000px]">
+      <div className="max-w-[1400px] mx-auto grid grid-cols-1 min-[801px]:grid-cols-[1.4fr_1fr_1.2fr] gap-[28px] min-[801px]:gap-[40px]">
         <div>
           <div className="flex items-center gap-2.5 font-bold tracking-[0.2em] text-xs uppercase text-[var(--fg)]">
             <img
@@ -119,9 +116,9 @@ export function PublicFooter() {
             />
             <span>GYMTRIX</span>
           </div>
-          <p className="mt-3 text-[var(--mut)] text-sm leading-[1.6] max-w-[320px]">
-            Easy software to run any gym. Members, payments, trainers, attendance and a leaderboard
-            in one place.
+          <p className="mt-3 text-[#9498a3] text-sm leading-[1.6] max-w-[340px]">
+            Precision gym operations, 30-second rotating Gate QR security,
+            billing, and member portals in one unified platform.
           </p>
         </div>
 
@@ -193,7 +190,7 @@ export function PublicFooter() {
         </div>
       </div>
 
-      <div className="mt-[40px] pt-[18px] border-t border-[var(--line)] flex justify-between gap-3 flex-wrap max-w-[1000px] hud-mono">
+      <div className="max-w-[1400px] mx-auto mt-[40px] pt-[18px] border-t border-white/[0.08] flex justify-between gap-3 flex-wrap hud-mono">
         <span>© 2026 GYMTRIX. All rights reserved.</span>
         <span>Privacy · Terms</span>
       </div>

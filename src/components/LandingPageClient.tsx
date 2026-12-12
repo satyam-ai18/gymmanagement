@@ -158,6 +158,14 @@ export default function LandingPageClient({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [activePreset, setActivePreset] = useState(0);
   const [activeTab, setActiveTab] = useState<PreviewTabId>("admin");
+  const [qrSecondsLeft, setQrSecondsLeft] = useState(24);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setQrSecondsLeft((s) => (s <= 1 ? 30 : s - 1));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const handlePresetClick = (index: number) => {
     setActivePreset(index);
@@ -479,7 +487,13 @@ export default function LandingPageClient({
                       Rotates every 30s • 100m GPS verified • Single-use window
                     </p>
                     <div className="mt-4 hud-mono text-xs text-[#c8ff3d]">
-                      NEXT ROTATION IN 18s
+                      NEXT ROTATION IN {qrSecondsLeft}S
+                    </div>
+                    <div className="mt-2 h-1 w-40 rounded-full bg-white/[0.08] overflow-hidden">
+                      <div
+                        className="h-full bg-[#c8ff3d] transition-all duration-1000 ease-linear"
+                        style={{ width: `${(qrSecondsLeft / 30) * 100}%` }}
+                      />
                     </div>
                   </div>
                   <div className="w-28 h-28 shrink-0 rounded-xl bg-[#f4f2ed] p-2.5 flex items-center justify-center">
