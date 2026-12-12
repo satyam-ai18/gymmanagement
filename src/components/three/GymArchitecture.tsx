@@ -145,11 +145,24 @@ export function GymArchitecture({
         </mesh>
       ))}
 
-      {/* ACOUSTIC CEILING DECK */}
+      {/* ACOUSTIC CEILING DECK WITH ARCHITECTURAL SKYLIGHT BAYS */}
       <mesh position={[0, 5.05, -36]}>
         <boxGeometry args={[16.6, 0.2, 92]} />
-        <meshStandardMaterial color="#0e1116" roughness={0.85} metalness={0.1} />
+        <meshStandardMaterial color="#12161d" roughness={0.85} metalness={0.12} />
       </mesh>
+      {[-16, -32, -48, -64].map((sz) => (
+        <group key={sz} position={[0, 4.93, sz]}>
+          <mesh>
+            <planeGeometry args={[5.4, 3.6]} />
+            <meshStandardMaterial
+              color="#dce7f2"
+              emissive="#c5d7ea"
+              emissiveIntensity={0.65}
+            />
+          </mesh>
+          <pointLight position={[0, -0.5, 0]} color="#edf3fa" intensity={10} distance={20} />
+        </group>
+      ))}
 
       {/* STRUCTURAL STEEL COLUMNS, CEILING TRUSSES & LINEAR LED LIGHTING */}
       {bayZs.map((bz, idx) => (

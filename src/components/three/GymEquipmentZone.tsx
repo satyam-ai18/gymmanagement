@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { useFrame } from "@react-three/fiber";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 
@@ -146,7 +147,13 @@ function WeightPlateTree({ position }: { position: [number, number, number] }) {
   );
 }
 
-function Treadmill({ position }: { position: [number, number, number] }) {
+function Treadmill({
+  position,
+  beltTexture,
+}: {
+  position: [number, number, number];
+  beltTexture: THREE.Texture;
+}) {
   return (
     <group position={position} rotation={[0, -Math.PI / 2, 0]}>
       <mesh position={[0, 0.14, 0]} castShadow receiveShadow>
@@ -155,7 +162,7 @@ function Treadmill({ position }: { position: [number, number, number] }) {
       </mesh>
       <mesh position={[0, 0.24, 0.06]}>
         <boxGeometry args={[0.68, 0.02, 1.65]} />
-        <meshStandardMaterial color="#111419" roughness={0.88} />
+        <meshStandardMaterial map={beltTexture} color="#404752" roughness={0.86} />
       </mesh>
       {[-0.38, 0.38].map((x) => (
         <mesh key={x} position={[x, 0.78, -0.78]} rotation={[0.22, 0, 0]} castShadow>
@@ -170,9 +177,96 @@ function Treadmill({ position }: { position: [number, number, number] }) {
         </mesh>
         <mesh position={[0, 0, 0.045]}>
           <planeGeometry args={[0.64, 0.28]} />
-          <meshStandardMaterial color="#1c2a35" emissive="#75B8CF" emissiveIntensity={0.22} />
+          <meshStandardMaterial color="#1c2a35" emissive="#75B8CF" emissiveIntensity={0.28} />
         </mesh>
       </group>
+    </group>
+  );
+}
+
+function StationaryBike({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position} rotation={[0, -Math.PI / 2, 0]}>
+      <mesh position={[0, 0.06, 0]} castShadow>
+        <boxGeometry args={[0.52, 0.08, 1.15]} />
+        <meshStandardMaterial color="#191E25" metalness={0.7} roughness={0.35} />
+      </mesh>
+      {/* Heavy Flywheel */}
+      <mesh position={[0, 0.42, -0.35]} rotation={[0, 0, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.26, 0.26, 0.08, 24]} />
+        <meshStandardMaterial color="#242A32" metalness={0.82} roughness={0.28} />
+      </mesh>
+      {/* Seat Post & Saddle */}
+      <mesh position={[0, 0.56, 0.32]} rotation={[-0.15, 0, 0]} castShadow>
+        <boxGeometry args={[0.06, 0.9, 0.08]} />
+        <meshStandardMaterial color="#191E25" metalness={0.75} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, 1.02, 0.36]} castShadow>
+        <boxGeometry args={[0.22, 0.07, 0.28]} />
+        <meshStandardMaterial color="#111419" roughness={0.65} />
+      </mesh>
+      {/* Handlebar Stem */}
+      <mesh position={[0, 0.65, -0.35]} rotation={[0.2, 0, 0]} castShadow>
+        <boxGeometry args={[0.06, 0.96, 0.08]} />
+        <meshStandardMaterial color="#191E25" metalness={0.75} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, 1.12, -0.26]} rotation={[0, 0, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.02, 0.02, 0.48, 12]} />
+        <meshStandardMaterial color="#D1D5DB" metalness={0.85} roughness={0.25} />
+      </mesh>
+    </group>
+  );
+}
+
+function LegPressMachine({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position} rotation={[0, Math.PI / 2, 0]}>
+      <mesh position={[0, 0.14, 0]} castShadow>
+        <boxGeometry args={[1.05, 0.2, 2.1]} />
+        <meshStandardMaterial color="#191E25" metalness={0.72} roughness={0.35} />
+      </mesh>
+      {/* Angled Guide Rails */}
+      {[-0.38, 0.38].map((x) => (
+        <mesh key={x} position={[x, 0.85, -0.15]} rotation={[0.68, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.03, 0.03, 1.85, 12]} />
+          <meshStandardMaterial color="#D1D5DB" metalness={0.92} roughness={0.2} />
+        </mesh>
+      ))}
+      {/* Footplate Sled */}
+      <mesh position={[0, 1.15, -0.35]} rotation={[-0.7, 0, 0]} castShadow>
+        <boxGeometry args={[0.78, 0.56, 0.08]} />
+        <meshStandardMaterial color="#242A32" metalness={0.7} roughness={0.35} />
+      </mesh>
+      {/* Seat & Backrest */}
+      <mesh position={[0, 0.58, 0.62]} rotation={[-0.45, 0, 0]} castShadow>
+        <boxGeometry args={[0.52, 0.12, 0.85]} />
+        <meshStandardMaterial color="#111419" roughness={0.65} />
+      </mesh>
+    </group>
+  );
+}
+
+function ChestPressMachine({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position} rotation={[0, -Math.PI / 2, 0]}>
+      <mesh position={[0, 0.95, -0.45]} castShadow>
+        <boxGeometry args={[0.58, 1.9, 0.45]} />
+        <meshStandardMaterial color="#191E25" metalness={0.74} roughness={0.34} />
+      </mesh>
+      <mesh position={[0, 0.46, 0.35]} castShadow>
+        <boxGeometry args={[0.38, 0.1, 0.46]} />
+        <meshStandardMaterial color="#242A32" roughness={0.62} />
+      </mesh>
+      <mesh position={[0, 0.92, 0.14]} rotation={[-0.12, 0, 0]} castShadow>
+        <boxGeometry args={[0.36, 0.78, 0.1]} />
+        <meshStandardMaterial color="#242A32" roughness={0.62} />
+      </mesh>
+      {[-0.36, 0.36].map((x) => (
+        <mesh key={x} position={[x, 1.05, 0.25]} castShadow>
+          <boxGeometry args={[0.06, 0.85, 0.08]} />
+          <meshStandardMaterial color="#D1D5DB" metalness={0.9} roughness={0.2} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -219,9 +313,35 @@ function KettlebellRack({ position }: { position: [number, number, number] }) {
 /**
  * Dense, Realistic Commercial Gym Floor (z = -16 to -72)
  */
-export function GymEquipmentZone() {
+export function GymEquipmentZone({ reducedMotion = false }: { reducedMotion?: boolean }) {
   const prop1Ref = useRef<THREE.Group>(null);
   const prop2Ref = useRef<THREE.Group>(null);
+
+  const beltTexture = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 128;
+    const ctx = c.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = "#14181e";
+      ctx.fillRect(0, 0, 64, 128);
+      ctx.fillStyle = "#2b323d";
+      for (let y = 0; y < 128; y += 16) {
+        ctx.fillRect(4, y, 56, 3);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 7);
+    return tex;
+  }, []);
+
+  useFrame((_, delta) => {
+    if (!reducedMotion) {
+      beltTexture.offset.y -= delta * 1.45;
+    }
+  });
 
   useEffect(() => {
     let disposed = false;
@@ -301,10 +421,16 @@ export function GymEquipmentZone() {
       <KettlebellRack position={[4.8, 0, -31]} />
       <KettlebellRack position={[4.8, 0, -35]} />
 
-      {/* RIGHT WALL: 5 COMMERCIAL TREADMILLS */}
+      {/* RIGHT WALL: CHEST PRESS, 2 STATIONARY BIKES & 5 MOVING TREADMILLS */}
+      <ChestPressMachine position={[5.6, 0, -19]} />
+      <StationaryBike position={[5.8, 0, -39]} />
+      <StationaryBike position={[5.8, 0, -41.2]} />
       {[-44, -47, -50, -53, -56].map((tz) => (
-        <Treadmill key={tz} position={[5.8, 0, tz]} />
+        <Treadmill key={tz} position={[5.8, 0, tz]} beltTexture={beltTexture} />
       ))}
+
+      {/* LEFT-BACK: LEG PRESS MACHINE */}
+      <LegPressMachine position={[-5.4, 0, -61]} />
 
       {/* SPRINT TURF PUSH SLED */}
       <group position={[1.45, 0.02, -52]}>

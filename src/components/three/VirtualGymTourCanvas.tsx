@@ -6,6 +6,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { GymArchitecture } from "./GymArchitecture";
 import { GymEquipmentZone } from "./GymEquipmentZone";
+import { RealHumanAthletes } from "./RealHumanAthletes";
 
 // Camera waypoints inside the enclosed commercial gym (z = +16.5 to -68)
 const CAMERA_WAYPOINTS = [
@@ -142,7 +143,8 @@ function TourRig({
       </Suspense>
 
       <GymArchitecture scrollProgressRef={scrollProgressRef} reducedMotion={reducedMotion} />
-      <GymEquipmentZone />
+      <GymEquipmentZone reducedMotion={reducedMotion} />
+      <RealHumanAthletes reducedMotion={reducedMotion} />
     </>
   );
 }
