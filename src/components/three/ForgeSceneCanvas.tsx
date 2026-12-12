@@ -12,25 +12,25 @@ interface StudioTheme {
   env: string;  // Subtle dark environment / fog / floor tint
 }
 
-// Curated, restrained luxury studio palettes per floor & route
+// Curated, restrained luxury studio palettes matching GYMTRIX Titanium & Cobalt identity
 const STUDIO_THEMES: StudioTheme[] = [
-  { g1: "#B8FF35", g2: "#38BDF8", env: "#090D12" }, // 0: Hero — Volt Lime & Steel Blue
-  { g1: "#F59E0B", g2: "#94A3B8", env: "#0D0B08" }, // 1: Features — Warm Bronze Gold & Slate
-  { g1: "#38BDF8", g2: "#818CF8", env: "#080C12" }, // 2: How It Works — Ice Blue & Indigo
-  { g1: "#34D399", g2: "#38BDF8", env: "#080E0B" }, // 3: Dashboard Preview — Emerald & Cyan
-  { g1: "#FB7185", g2: "#CBD5E1", env: "#0E090B" }, // 4: Benefits — Crimson Rose & Platinum
-  { g1: "#A78BFA", g2: "#38BDF8", env: "#0A0910" }, // 5: FAQ — Soft Violet & Steel
-  { g1: "#B8FF35", g2: "#34D399", env: "#080D0A" }, // 6: Launch / Login — Lime & Emerald
-  { g1: "#38BDF8", g2: "#B8FF35", env: "#090D12" }, // 7: Register — Steel Blue & Lime
-  { g1: "#F59E0B", g2: "#34D399", env: "#0C0B08" }, // 8: Setup — Bronze & Emerald
-  { g1: "#B8FF35", g2: "#94A3B8", env: "#090A0D" }, // 9: Dashboard — Lime & Titanium
-  { g1: "#34D399", g2: "#B8FF35", env: "#080D0B" }, // 10: Member / Scan — Emerald & Lime
-  { g1: "#38BDF8", g2: "#A78BFA", env: "#080B10" }, // 11: Coaching — Ice Blue & Violet
-  { g1: "#F59E0B", g2: "#38BDF8", env: "#0C0B09" }, // 12: Business — Gold & Slate
-  { g1: "#FB7185", g2: "#F59E0B", env: "#0D090A" }, // 13: Alerts — Rose & Gold
+  { g1: "#38BDF8", g2: "#94A3B8", env: "#060709" }, // 0: Hero — Ice Cobalt & Titanium
+  { g1: "#60A5FA", g2: "#CBD5E1", env: "#06080C" }, // 1: Features — Sapphire & Platinum
+  { g1: "#38BDF8", g2: "#64748B", env: "#06070B" }, // 2: How It Works — Steel Blue & Slate
+  { g1: "#94A3B8", g2: "#38BDF8", env: "#07080B" }, // 3: Dashboard Preview — Titanium & Ice
+  { g1: "#CBD5E1", g2: "#38BDF8", env: "#060709" }, // 4: Benefits — Platinum & Cobalt
+  { g1: "#60A5FA", g2: "#94A3B8", env: "#06080C" }, // 5: FAQ — Deep Sky & Slate
+  { g1: "#38BDF8", g2: "#CBD5E1", env: "#06070A" }, // 6: Launch / Login — Cobalt & Silver
+  { g1: "#38BDF8", g2: "#60A5FA", env: "#06080C" }, // 7: Register — Ice & Sapphire
+  { g1: "#94A3B8", g2: "#60A5FA", env: "#07080B" }, // 8: Setup — Titanium & Sapphire
+  { g1: "#38BDF8", g2: "#94A3B8", env: "#060709" }, // 9: Dashboard — Cobalt & Titanium
+  { g1: "#60A5FA", g2: "#38BDF8", env: "#06080B" }, // 10: Member / Scan — Sapphire & Ice
+  { g1: "#38BDF8", g2: "#CBD5E1", env: "#06080C" }, // 11: Coaching — Ice Blue & Platinum
+  { g1: "#94A3B8", g2: "#38BDF8", env: "#06070A" }, // 12: Business — Titanium & Cobalt
+  { g1: "#60A5FA", g2: "#94A3B8", env: "#06070A" }, // 13: Alerts — Sapphire & Slate
 ];
 
-const XS = [2.9, -3.1, 3.0, -3.1, 3.0, -3.1, 3.3, 3.3, 3.3, 3.6, 3.6, 3.6, 3.6, 3.6];
+const XS = [3.45, -3.1, 3.0, -3.1, 3.0, -3.1, 3.3, 3.3, 3.3, 3.6, 3.6, 3.6, 3.6, 3.6];
 
 function routeToStationIndex(routeKey: string): number | null {
   if (routeKey === "/" || routeKey === "") return null;

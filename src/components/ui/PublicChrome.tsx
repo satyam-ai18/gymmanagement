@@ -91,7 +91,7 @@ export function PublicHeader() {
         <Link
           href="/register"
           onClick={() => setMenuOpen(false)}
-          className="rounded-md bg-[#c8ff3d] text-[#07080a] font-semibold px-4 py-2 text-center hover:bg-[#d6ff66] transition-colors"
+          className="rounded-md bg-[#f5f6f8] text-[#060709] font-semibold px-4 py-2 text-center hover:bg-[#e2e8f0] transition-colors"
         >
           Open account
         </Link>
