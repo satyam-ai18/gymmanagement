@@ -5,18 +5,20 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
+  Activity,
   ArrowRight,
+  BarChart3,
   Camera,
-  CheckCircle2,
+  ClipboardList,
   CreditCard,
   Dumbbell,
-  Lock,
-  MapPin,
+  MessageSquare,
   QrCode,
+  Receipt,
+  Settings,
   ShieldCheck,
-  Sparkles,
   Users,
-  Activity,
+  Utensils,
 } from "lucide-react";
 import { PublicHeader, PublicFooter } from "@/components/ui/PublicChrome";
 import { Tilt3DCard } from "@/components/ui/Tilt3DCard";
@@ -25,130 +27,123 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-const CAMERA_PRESETS = [
-  { id: 0, code: "01", label: "Barbell" },
-  { id: 1, code: "02", label: "Rack" },
-  { id: 2, code: "03", label: "Kettlebells" },
-  { id: 3, code: "04", label: "Arena" },
+const EQUIPMENT_VIEWS = [
+  { id: 0, code: "01", label: "Floor Overview" },
+  { id: 1, code: "02", label: "Squat Rack" },
+  { id: 2, code: "03", label: "Cable Tower" },
+  { id: 3, code: "04", label: "Treadmills" },
 ] as const;
 
-const PREVIEW_TABS = [
-  { id: "admin", label: "01 Admin Overview", tag: "GYM_ADMIN" },
-  { id: "gate", label: "02 Gate QR", tag: "30S ROTATION" },
-  { id: "member", label: "03 Member Portal", tag: "MOBILE PASS" },
-] as const;
-
-type PreviewTabId = (typeof PREVIEW_TABS)[number]["id"];
-
-const CAPABILITIES = [
+const REAL_MODULES = [
   {
-    code: "01",
+    id: "members",
+    num: "01",
+    name: "Member Management",
+    route: "/dashboard/members",
+    icon: Users,
+    summary:
+      "Enroll members, generate one-time login credentials, track expiry dates, and manage member profiles.",
+  },
+  {
+    id: "plans",
+    num: "02",
+    name: "Membership Plans",
+    route: "/dashboard/plans",
     icon: ShieldCheck,
-    title: "Tenant-Isolated Core",
-    desc: "Every member, payment, and attendance record is strictly scoped to your verified gym_id on the server.",
-    meta: "POSTGRES + JWT",
+    summary:
+      "Configure gym-specific monthly, quarterly, and annual plans with custom pricing and durations.",
   },
   {
-    code: "02",
+    id: "attendance",
+    num: "03",
+    name: "Attendance Tracking",
+    route: "/dashboard/attendance",
     icon: QrCode,
-    title: "30s Rotating Gate QR",
-    desc: "Signed ENTRY and EXIT tokens refresh every 30 seconds at your reception tablet, blocking screenshot sharing.",
-    meta: "JOSE + 100M GPS",
+    summary:
+      "30-second rotating ENTRY/EXIT Gate QR codes with 100m GPS verification plus front-desk fallback.",
   },
   {
-    code: "03",
+    id: "payments",
+    num: "04",
+    name: "Payment Management",
+    route: "/dashboard/payments",
     icon: CreditCard,
-    title: "UPI, Cash & Plan Billing",
-    desc: "Track renewals, partial dues, and GST-ready revenue ledgers without spreadsheets or manual reconciliation.",
-    meta: "LIVE LEDGER",
+    summary:
+      "Record UPI, cash, and card collections tied directly to member renewals and club revenue.",
   },
   {
-    code: "04",
+    id: "trainers",
+    num: "05",
+    name: "Trainers",
+    route: "/dashboard/trainers",
     icon: Dumbbell,
-    title: "Trainer & Member Portals",
-    desc: "Generate one-time onboarding credentials for members and trainers to view workouts, diets, and streaks.",
-    meta: "ROLE PORTALS",
+    summary:
+      "Manage coaching staff, create trainer login credentials, and track trainer floor attendance.",
   },
   {
-    code: "05",
-    icon: Activity,
-    title: "Live Floor Occupancy",
-    desc: "See who is inside the gym right now, average session duration, and front-desk fallback check-in.",
-    meta: "REAL-TIME",
-  },
-  {
-    code: "06",
-    icon: Lock,
-    title: "TOTP Super Admin",
-    desc: "Hardware/authenticator 2FA, immutable audit logs, and instant gym suspend or activate controls.",
-    meta: "AUDIT TRAIL",
-  },
-];
-
-const GATE_STEPS = [
-  {
-    step: "01",
-    title: "Display Gate Terminal",
-    desc: "Open /dashboard/gate on any reception tablet or wall screen. ENTRY and EXIT QRs rotate every 30 seconds.",
-  },
-  {
-    step: "02",
-    title: "Member Scans at Door",
-    desc: "Logged-in members and trainers scan via phone camera or their dashboard scanner in under two seconds.",
-  },
-  {
-    step: "03",
-    title: "GPS & Plan Verification",
-    desc: "Server validates signature, 30s window, 100m gym radius, and active membership before opening the visit.",
-  },
-  {
-    step: "04",
-    title: "Live Roster Updated",
-    desc: "Reception occupancy, member visit streaks, and immutable audit_logs update instantaneously.",
-  },
-];
-
-const ROLES = [
-  {
-    role: "Super Admin",
-    route: "/admin",
-    desc: "Platform-wide governance, TOTP 2FA login, gym onboarding, and instant suspension control.",
-  },
-  {
-    role: "Gym Admin",
-    route: "/dashboard",
-    desc: "Full club command: members, plans, billing, gate QR screen, trainers, and P&L reports.",
-  },
-  {
-    role: "Trainer",
+    id: "workouts",
+    num: "06",
+    name: "Workout Plans",
     route: "/dashboard/workouts",
-    desc: "Dedicated login to assign workout splits, diet plans, and log floor attendance via QR.",
+    icon: ClipboardList,
+    summary:
+      "Build structured training splits and assign daily workouts visible inside each member's portal.",
   },
   {
-    role: "Member",
-    route: "/member",
-    desc: "Personal pass, days remaining, workout & diet schedule, leaderboard rank, and gate scanner.",
+    id: "diets",
+    num: "07",
+    name: "Diet Plans",
+    route: "/dashboard/diets",
+    icon: Utensils,
+    summary:
+      "Assign nutrition and meal schedules tailored to member goals alongside their workout plan.",
   },
-];
+  {
+    id: "enquiries",
+    num: "08",
+    name: "Enquiries",
+    route: "/dashboard/enquiries",
+    icon: MessageSquare,
+    summary:
+      "Capture walk-in and website contact leads and follow up before converting them to active members.",
+  },
+  {
+    id: "expenses",
+    num: "09",
+    name: "Expenses",
+    route: "/dashboard/expenses",
+    icon: Receipt,
+    summary:
+      "Log equipment maintenance, rent, utilities, and staff expenses per gym_id for accurate net margin.",
+  },
+  {
+    id: "reports",
+    num: "10",
+    name: "Reports",
+    route: "/dashboard/reports",
+    icon: BarChart3,
+    summary:
+      "Review revenue vs. expenses, active retention, and monthly attendance analytics in one view.",
+  },
+  {
+    id: "settings",
+    num: "11",
+    name: "Settings",
+    route: "/dashboard/settings",
+    icon: Settings,
+    summary:
+      "Configure gym location coordinates for Gate QR geofencing, club details, and staff permissions.",
+  },
+] as const;
 
-const FAQS = [
-  {
-    q: "Can members share a screenshot of the Gate QR with friends?",
-    a: "No. Each ENTRY and EXIT QR carries a cryptographic token tied to a 30-second window, today's date, your gym_id, and a 100-meter GPS geofence check.",
-  },
-  {
-    q: "How do members and trainers get their login credentials?",
-    a: "When an admin enrolls a member or adds a trainer, GYMTRIX generates a temporary password (stored only as a bcrypt hash) and a ready-to-copy invite message. On first sign-in, they must set their own password.",
-  },
-  {
-    q: "What happens if a member forgets their phone at reception?",
-    a: "Front-desk staff can always check members in and out manually from the Attendance page using name or member code.",
-  },
-  {
-    q: "Is each gym's data separated from other gyms on the platform?",
-    a: "Yes. Every database query in the gym dashboard and member portal is scoped by gym_id extracted from the verified server session cookie—never from client parameters.",
-  },
-];
+const DASHBOARD_TABS = [
+  { id: "overview", label: "Admin Overview", route: "/dashboard" },
+  { id: "gate", label: "Gate QR Terminal", route: "/dashboard/gate" },
+  { id: "member", label: "Member Portal", route: "/member" },
+  { id: "reports", label: "Reports & P&L", route: "/dashboard/reports" },
+] as const;
+
+type DashboardTabId = (typeof DASHBOARD_TABS)[number]["id"];
 
 export default function LandingPageClient({
   isAuthenticated,
@@ -156,8 +151,9 @@ export default function LandingPageClient({
   isAuthenticated: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const [activePreset, setActivePreset] = useState(0);
-  const [activeTab, setActiveTab] = useState<PreviewTabId>("admin");
+  const [equipView, setEquipView] = useState(0);
+  const [activeMod, setActiveMod] = useState<string>("members");
+  const [dashTab, setDashTab] = useState<DashboardTabId>("overview");
   const [qrSecondsLeft, setQrSecondsLeft] = useState(24);
 
   useEffect(() => {
@@ -167,13 +163,11 @@ export default function LandingPageClient({
     return () => window.clearInterval(id);
   }, []);
 
-  const handlePresetClick = (index: number) => {
-    setActivePreset(index);
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(
-        new CustomEvent("gymtrix-camera-preset", { detail: { index } })
-      );
-    }
+  const handleEquipmentFocus = (index: number) => {
+    setEquipView(index);
+    window.dispatchEvent(
+      new CustomEvent("gymtrix-camera-preset", { detail: { index } })
+    );
   };
 
   useEffect(() => {
@@ -184,44 +178,27 @@ export default function LandingPageClient({
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
         gsap.from(".hero-stagger", {
-          y: 26,
+          y: 22,
           opacity: 0,
           duration: 0.85,
-          stagger: 0.09,
+          stagger: 0.08,
           ease: "power3.out",
           clearProps: "transform",
         });
 
-        gsap.utils.toArray<HTMLElement>(".reveal-block").forEach((el) => {
+        gsap.utils.toArray<HTMLElement>(".tour-reveal").forEach((el) => {
           gsap.from(el, {
-            y: 28,
+            y: 24,
             opacity: 0,
             duration: 0.75,
             ease: "power2.out",
             clearProps: "transform",
             scrollTrigger: {
               trigger: el,
-              start: "top 86%",
+              start: "top 85%",
               once: true,
             },
           });
-        });
-
-        gsap.utils.toArray<HTMLElement>(".parallax-photo").forEach((img) => {
-          gsap.fromTo(
-            img,
-            { scale: 1.0 },
-            {
-              scale: 1.08,
-              ease: "none",
-              scrollTrigger: {
-                trigger: img,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
-              },
-            }
-          );
         });
       }, root);
 
@@ -231,42 +208,45 @@ export default function LandingPageClient({
     return () => mm.revert();
   }, []);
 
+  const selectedModule =
+    REAL_MODULES.find((m) => m.id === activeMod) ?? REAL_MODULES[0];
+
   return (
     <div
       ref={rootRef}
-      className="relative z-10 min-h-screen w-full overflow-x-clip text-[#f5f6f8]"
+      className="relative z-10 min-h-screen w-full overflow-x-clip text-[#F2F4F5]"
     >
       <PublicHeader />
 
-      {/* 01 // HERO OVER LIVE 3D STUDIO */}
+      {/* SCENE 01 // GYM ENTRANCE */}
       <section
         data-floor="0"
-        className="relative min-h-[92vh] sm:min-h-screen flex flex-col justify-between px-4 sm:px-8 lg:px-14 pt-24 sm:pt-32 pb-8 sm:pb-12 max-w-[1400px] mx-auto"
+        className="relative min-h-screen flex flex-col justify-between px-4 sm:px-8 lg:px-14 pt-24 sm:pt-32 pb-10 max-w-[1400px] mx-auto"
       >
         <div className="max-w-lg pt-4 sm:pt-10">
-          <div className="hero-stagger inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#0c0e13]/80 border border-white/[0.1] backdrop-blur-md mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
-            <span className="hud-mono text-[10px] tracking-[0.22em] text-[#8e95a5] uppercase">
-              GYMTRIX STUDIO // V8 PLATFORM
+          <div className="hero-stagger inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#191E25]/85 border border-white/[0.1] backdrop-blur-md mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#B9F43A]" />
+            <span className="hud-mono text-[10px] tracking-[0.22em] text-[#75B8CF]">
+              SCENE 01 // GYM ENTRANCE
             </span>
           </div>
 
-          <h1 className="hero-stagger text-[clamp(2.5rem,6.2vw,5.1rem)] font-bold leading-[0.95] tracking-[-0.04em] text-[#f5f6f8]">
-            Precision control
+          <h1 className="hero-stagger text-[clamp(2.5rem,6vw,4.9rem)] font-bold leading-[0.96] tracking-[-0.035em] text-[#F2F4F5]">
+            Step inside the
             <br />
-            <span className="em-grad">for serious gyms.</span>
+            <span className="em-grad">modern gym floor.</span>
           </h1>
 
-          <p className="hero-stagger mt-6 text-base sm:text-lg text-[#9aa1b2] max-w-md leading-relaxed">
-            Members, 30-second rotating Gate QR check-ins, UPI billing, trainer
-            programs, and tenant-isolated dashboards—unified inside one
-            high-contrast workspace.
+          <p className="hero-stagger mt-5 text-base sm:text-lg text-[#9aa3ae] max-w-md leading-relaxed">
+            Scroll to walk through the GYMTRIX architectural studio—from
+            automatic glass entrance doors and active training zones to the live
+            management platform running the club.
           </p>
 
           <div className="hero-stagger mt-8 flex flex-wrap items-center gap-3.5">
             <Link
               href={isAuthenticated ? "/dashboard" : "/register"}
-              className="btn-sweep inline-flex items-center gap-2.5 px-6 py-3.5 rounded-md bg-[#f5f6f8] text-[#060709] font-semibold text-sm tracking-tight hover:bg-[#e2e8f0] transition-colors"
+              className="btn-sweep inline-flex items-center gap-2.5 px-6 py-3.5 rounded-md bg-[#B9F43A] text-[#111419] font-semibold text-sm tracking-tight hover:bg-[#c8f75e] transition-colors"
             >
               <span>
                 {isAuthenticated ? "Open Dashboard" : "Open your gym account"}
@@ -276,525 +256,454 @@ export default function LandingPageClient({
 
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-md bg-[#0c0e13]/85 border border-white/[0.14] backdrop-blur-md text-[#f5f6f8] font-medium text-sm hover:border-white/30 hover:bg-[#141821] transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-md bg-[#191E25]/85 border border-white/[0.14] backdrop-blur-md text-[#F2F4F5] font-medium text-sm hover:border-[#75B8CF]/50 transition-colors"
             >
               Sign in to club
             </Link>
           </div>
         </div>
 
-        {/* Bottom HUD: Scroll Cue + Interactive 3D Camera Preset Switcher */}
-        <div className="hero-stagger mt-14 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-t border-white/[0.08] pt-5">
+        <div className="hero-stagger flex items-center justify-between border-t border-white/[0.1] pt-5">
           <div className="flex items-center gap-4">
-            <span className="hud-mono text-[11px] tracking-[0.2em] text-[#8e95a5]">
+            <span className="hud-mono text-[11px] tracking-[0.2em] text-[#75B8CF]">
               01 / 07
             </span>
             <span className="h-3 w-px bg-white/15" />
-            <span className="hud-mono text-[11px] tracking-[0.18em] text-[#8e95a5]">
-              LIVE 3D STUDIO STAGE
+            <span className="hud-mono text-[11px] tracking-[0.18em] text-[#9aa3ae]">
+              SCROLL TO OPEN DOORS & ENTER
             </span>
           </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 bg-[#0c0e13]/85 border border-white/[0.1] backdrop-blur-xl p-1.5 rounded-lg">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 hud-mono text-[10px] tracking-[0.16em] text-[#8e95a5]">
-              <Camera className="w-3 h-3 text-[#38bdf8]" />
-              CAMERA
-            </span>
-            {CAMERA_PRESETS.map((preset) => {
-              const active = activePreset === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => handlePresetClick(preset.id)}
-                  className={`hud-mono text-[11px] px-2.5 py-1.5 rounded-md transition-all cursor-pointer ${
-                    active
-                      ? "bg-[#f5f6f8] text-[#060709] font-semibold"
-                      : "text-[#8e95a5] hover:text-[#f5f6f8] hover:bg-white/[0.06]"
-                  }`}
-                >
-                  {preset.code} {preset.label}
-                </button>
-              );
-            })}
-          </div>
+          <span className="hidden sm:inline-block hud-mono text-[11px] text-[#9aa3ae]">
+            WEBGL 3D TOUR
+          </span>
         </div>
       </section>
 
-      {/* 02 // INTERACTIVE LIVE PRODUCT PREVIEW */}
+      {/* SCENE 02 // ENTERING THE GYM (CORRIDOR & RECEPTION) */}
       <section
         data-floor="1"
-        className="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
+        className="relative min-h-[85vh] flex items-end pb-16 sm:pb-24 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
       >
-        <div className="reveal-block flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div>
-            <p className="hud-mono text-[11px] tracking-[0.22em] text-[#38bdf8] mb-3">
-              02 // INTERACTIVE WORKSPACE
-            </p>
-            <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#f5f6f8]">
-              One floor. Three live views.
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5 bg-[#0c0e13]/85 border border-white/[0.1] backdrop-blur-xl p-1.5 rounded-lg">
-            {PREVIEW_TABS.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`hud-mono text-[11px] px-3.5 py-2 rounded-md transition-all cursor-pointer ${
-                    active
-                      ? "bg-[#f5f6f8] text-[#060709] font-semibold"
-                      : "text-[#8e95a5] hover:text-[#f5f6f8] hover:bg-white/[0.06]"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="reveal-block rounded-2xl bg-[#0c0e13]/82 border border-white/[0.1] backdrop-blur-2xl shadow-[0_32px_90px_rgba(0,0,0,0.65)] overflow-hidden">
-          {/* Top Window Chrome */}
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.08] bg-white/[0.02]">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8]/80" />
-              <span className="ml-3 hud-mono text-[11px] text-[#8e95a5]">
-                gymtrix.app /{" "}
-                {activeTab === "admin"
-                  ? "dashboard"
-                  : activeTab === "gate"
-                  ? "dashboard/gate"
-                  : "member"}
-              </span>
-            </div>
-            <span className="hud-mono text-[10px] tracking-[0.18em] text-[#38bdf8]">
-              {PREVIEW_TABS.find((t) => t.id === activeTab)?.tag}
-            </span>
-          </div>
-
-          {/* Tab Content */}
-          <div className="p-5 sm:p-8">
-            {activeTab === "admin" && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-                  {[
-                    { k: "Active Members", v: "418", d: "+14 this week" },
-                    { k: "Inside Gym Now", v: "37", d: "Live via Gate QR" },
-                    { k: "Monthly Revenue", v: "₹4.82L", d: "UPI & Card" },
-                    { k: "Expiring in 7d", v: "19", d: "Auto reminders" },
-                  ].map((stat) => (
-                    <div
-                      key={stat.k}
-                      className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07]"
-                    >
-                      <p className="hud-mono text-[10px] text-[#8e95a5] uppercase tracking-wider">
-                        {stat.k}
-                      </p>
-                      <p className="mt-2 text-2xl font-bold text-[#f5f6f8]">
-                        {stat.v}
-                      </p>
-                      <p className="mt-1 text-xs text-[#38bdf8]">{stat.d}</p>
-                    </div>
-                  ))}
-
-                  <div className="col-span-2 sm:col-span-4 p-4 rounded-xl bg-white/[0.025] border border-white/[0.07]">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="hud-mono text-[11px] text-[#8e95a5]">
-                        RECENT GATE CHECK-INS
-                      </span>
-                      <span className="hud-mono text-[10px] text-[#38bdf8]">
-                        SCOPED BY GYM_ID
-                      </span>
-                    </div>
-                    <div className="space-y-2.5 text-sm">
-                      {[
-                        { name: "Aarav Sharma", code: "MEM-1042", time: "06:42 PM", mode: "QR_SCAN" },
-                        { name: "Neha Kulkarni", code: "MEM-1089", time: "06:38 PM", mode: "QR_SCAN" },
-                        { name: "Rohan Verma", code: "MEM-1017", time: "06:29 PM", mode: "FRONT_DESK" },
-                      ].map((row) => (
-                        <div
-                          key={row.code}
-                          className="flex items-center justify-between py-2 px-3 rounded-lg bg-[#060709]/65 border border-white/[0.05]"
-                        >
-                          <div className="flex items-center gap-3">
-                            <span className="w-2 h-2 rounded-full bg-[#38bdf8]" />
-                            <span className="font-medium text-[#f5f6f8]">{row.name}</span>
-                            <span className="hud-mono text-[11px] text-[#8e95a5]">{row.code}</span>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <span className="hud-mono text-[10px] px-2 py-0.5 rounded bg-white/[0.06] text-[#9aa1b2]">
-                              {row.mode}
-                            </span>
-                            <span className="hud-mono text-xs text-[#8e95a5]">{row.time}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-4 p-5 rounded-xl bg-white/[0.03] border border-white/[0.07] flex flex-col justify-between">
-                  <div>
-                    <p className="hud-mono text-[11px] text-[#38bdf8] mb-2">
-                      QUICK ACTIONS
-                    </p>
-                    <h3 className="text-lg font-semibold text-[#f5f6f8]">
-                      Built for the front desk.
-                    </h3>
-                    <p className="mt-2 text-sm text-[#8e95a5] leading-relaxed">
-                      Enroll a member with one-time login credentials, collect
-                      UPI payments, or launch the 30-second Gate QR kiosk in one
-                      click.
-                    </p>
-                  </div>
-                  <div className="mt-6 flex flex-col gap-2.5">
-                    <Link
-                      href="/dashboard-preview"
-                      className="inline-flex items-center justify-between px-4 py-2.5 rounded-lg bg-[#f5f6f8] text-[#060709] font-semibold text-xs hover:bg-[#e2e8f0] transition-colors"
-                    >
-                      <span>Explore Full Dashboard Tour</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                    <Link
-                      href="/register"
-                      className="inline-flex items-center justify-between px-4 py-2.5 rounded-lg border border-white/[0.12] text-[#f5f6f8] font-medium text-xs hover:bg-white/[0.05]"
-                    >
-                      <span>Create Club Workspace</span>
-                      <Sparkles className="w-3.5 h-3.5 text-[#38bdf8]" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeTab === "gate" && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                <div className="p-6 rounded-xl bg-[#060709]/80 border border-white/[0.09] flex items-center justify-between gap-5">
-                  <div>
-                    <span className="hud-mono text-[10px] px-2.5 py-1 rounded bg-[#38bdf8]/15 text-[#38bdf8]">
-                      ENTRY GATE
-                    </span>
-                    <h3 className="mt-3 text-xl font-bold text-[#f5f6f8]">
-                      Scan to Check In
-                    </h3>
-                    <p className="mt-1.5 text-xs text-[#8e95a5]">
-                      Rotates every 30s • 100m GPS verified • Single-use window
-                    </p>
-                    <div className="mt-4 hud-mono text-xs text-[#38bdf8]">
-                      NEXT ROTATION IN {qrSecondsLeft}S
-                    </div>
-                    <div className="mt-2 h-1 w-40 rounded-full bg-white/[0.08] overflow-hidden">
-                      <div
-                        className="h-full bg-[#38bdf8] transition-all duration-1000 ease-linear"
-                        style={{ width: `${(qrSecondsLeft / 30) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                  <div className="w-28 h-28 shrink-0 rounded-xl bg-[#f5f6f8] p-2.5 flex items-center justify-center">
-                    <QrCode className="w-full h-full text-[#060709]" />
-                  </div>
-                </div>
-
-                <div className="p-6 rounded-xl bg-[#060709]/80 border border-white/[0.09] flex items-center justify-between gap-5">
-                  <div>
-                    <span className="hud-mono text-[10px] px-2.5 py-1 rounded bg-white/10 text-[#f5f6f8]">
-                      EXIT GATE
-                    </span>
-                    <h3 className="mt-3 text-xl font-bold text-[#f5f6f8]">
-                      Scan to Check Out
-                    </h3>
-                    <p className="mt-1.5 text-xs text-[#8e95a5]">
-                      Closes open visit • Computes session stay • Logs audit
-                    </p>
-                    <div className="mt-4 flex items-center gap-1.5 hud-mono text-xs text-[#8e95a5]">
-                      <MapPin className="w-3.5 h-3.5 text-[#38bdf8]" />
-                      GEOFENCE: 100M ACTIVE
-                    </div>
-                  </div>
-                  <div className="w-28 h-28 shrink-0 rounded-xl bg-[#f5f6f8] p-2.5 flex items-center justify-center">
-                    <QrCode className="w-full h-full text-[#060709]" />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeTab === "member" && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div className="p-5 rounded-xl bg-[#060709]/75 border border-white/[0.08]">
-                  <p className="hud-mono text-[10px] text-[#8e95a5]">
-                    ACTIVE PLAN
-                  </p>
-                  <p className="mt-2 text-2xl font-bold text-[#f5f6f8]">
-                    Quarterly Pro
-                  </p>
-                  <p className="mt-1 text-xs text-[#38bdf8]">
-                    46 days remaining • Verified
-                  </p>
-                </div>
-                <div className="p-5 rounded-xl bg-[#060709]/75 border border-white/[0.08]">
-                  <p className="hud-mono text-[10px] text-[#8e95a5]">
-                    TODAY&apos;S SPLIT
-                  </p>
-                  <p className="mt-2 text-2xl font-bold text-[#f5f6f8]">
-                    Upper Push
-                  </p>
-                  <p className="mt-1 text-xs text-[#9aa1b2]">
-                    6 exercises • Coach Vikram
-                  </p>
-                </div>
-                <div className="p-5 rounded-xl bg-[#060709]/75 border border-white/[0.08]">
-                  <p className="hud-mono text-[10px] text-[#8e95a5]">
-                    MONTHLY VISITS
-                  </p>
-                  <p className="mt-2 text-2xl font-bold text-[#38bdf8]">
-                    18 Sessions
-                  </p>
-                  <p className="mt-1 text-xs text-[#9aa1b2]">
-                    Club Rank #4 this month
-                  </p>
-                </div>
-              </div>
-            )}
+        <div className="tour-reveal max-w-lg rounded-2xl bg-[#191E25]/82 border border-white/[0.1] backdrop-blur-xl p-6 sm:p-8">
+          <p className="hud-mono text-[11px] tracking-[0.22em] text-[#75B8CF] mb-2">
+            02 // RECEPTION & ENTRY CORRIDOR
+          </p>
+          <h2 className="text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-[#F2F4F5]">
+            Frictionless arrival at reception.
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-[#9aa3ae] leading-relaxed">
+            As members walk past the reception desk, rotating 30-second Gate QR
+            terminals verify active plans and 100m GPS proximity before opening
+            their session.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link
+              href="/how-it-works"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#B9F43A] hover:underline"
+            >
+              <span>See Gate QR workflow</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* 03 // 6 CAPABILITIES TILT3D BENTO */}
+      {/* SCENE 03 // EQUIPMENT SHOWCASE */}
       <section
         data-floor="2"
-        className="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
+        className="relative min-h-[90vh] flex flex-col justify-between py-20 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
       >
-        <div className="reveal-block max-w-2xl mb-12">
-          <p className="hud-mono text-[11px] tracking-[0.22em] text-[#38bdf8] mb-3">
-            03 // ARCHITECTURE
+        <div className="tour-reveal max-w-lg rounded-2xl bg-[#191E25]/82 border border-white/[0.1] backdrop-blur-xl p-6 sm:p-8">
+          <p className="hud-mono text-[11px] tracking-[0.22em] text-[#75B8CF] mb-2">
+            03 // EQUIPMENT FLOOR
           </p>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#f5f6f8]">
-            Engineered for real gym operations.
+          <h2 className="text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-[#F2F4F5]">
+            Built for strength & conditioning floors.
           </h2>
+          <p className="mt-3 text-sm sm:text-base text-[#9aa3ae] leading-relaxed">
+            Inspect the commercial strength zone—squat racks, calibrated
+            barbells, dumbbell racks, dual-stack cable towers, benches,
+            kettlebells, and treadmills.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {CAPABILITIES.map((item) => {
-            const Icon = item.icon;
+        <div className="tour-reveal mt-10 flex flex-wrap items-center gap-2 self-start bg-[#191E25]/88 border border-white/[0.1] backdrop-blur-xl p-2 rounded-xl">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 hud-mono text-[10px] tracking-[0.16em] text-[#75B8CF]">
+            <Camera className="w-3.5 h-3.5" />
+            FOCUS ZONE
+          </span>
+          {EQUIPMENT_VIEWS.map((view) => {
+            const active = equipView === view.id;
             return (
-              <Tilt3DCard
-                key={item.code}
-                maxTilt={7}
-                className="reveal-block rounded-2xl bg-[#0c0e13]/78 border border-white/[0.09] backdrop-blur-xl p-6 flex flex-col justify-between min-h-[220px] hover:border-[#38bdf8]/45 transition-colors"
+              <button
+                key={view.id}
+                type="button"
+                onClick={() => handleEquipmentFocus(view.id)}
+                className={`hud-mono text-[11px] px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+                  active
+                    ? "bg-[#B9F43A] text-[#111419] font-semibold"
+                    : "text-[#9aa3ae] hover:text-[#F2F4F5] hover:bg-white/[0.06]"
+                }`}
               >
-                <div>
-                  <div className="flex items-center justify-between mb-5">
-                    <span className="w-10 h-10 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-[#38bdf8]">
-                      <Icon className="w-5 h-5" />
-                    </span>
-                    <span className="hud-mono text-[10px] tracking-[0.18em] text-[#8e95a5]">
-                      {item.code} // {item.meta}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-semibold text-[#f5f6f8]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-[#8e95a5] leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              </Tilt3DCard>
+                {view.code} {view.label}
+              </button>
             );
           })}
         </div>
       </section>
 
-      {/* 04 // 4-STEP GATE QR FLOW */}
+      {/* SCENE 04 // PEOPLE EXERCISING */}
       <section
         data-floor="3"
-        className="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
+        className="relative min-h-[85vh] flex items-end justify-end pb-16 sm:pb-24 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
       >
-        <div className="reveal-block max-w-2xl mb-12">
-          <p className="hud-mono text-[11px] tracking-[0.22em] text-[#38bdf8] mb-3">
-            04 // GATE SECURITY FLOW
+        <div className="tour-reveal max-w-lg rounded-2xl bg-[#191E25]/82 border border-white/[0.1] backdrop-blur-xl p-6 sm:p-8">
+          <p className="hud-mono text-[11px] tracking-[0.22em] text-[#75B8CF] mb-2">
+            04 // ACTIVE TRAINING ZONES
           </p>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#f5f6f8]">
-            Zero proxy check-ins.
+          <h2 className="text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-[#F2F4F5]">
+            Live occupancy, trainers, and member consistency.
           </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {GATE_STEPS.map((s) => (
-            <div
-              key={s.step}
-              className="reveal-block p-6 rounded-2xl bg-[#0c0e13]/78 border border-white/[0.08] backdrop-blur-xl"
-            >
-              <span className="hud-mono text-xs text-[#38bdf8] tracking-[0.2em]">
-                STEP {s.step}
-              </span>
-              <h3 className="mt-3 text-lg font-semibold text-[#f5f6f8]">
-                {s.title}
-              </h3>
-              <p className="mt-2 text-sm text-[#8e95a5] leading-relaxed">
-                {s.desc}
-              </p>
+          <p className="mt-3 text-sm sm:text-base text-[#9aa3ae] leading-relaxed">
+            Every athlete on the floor checks in via Gate QR, follows trainer
+            workout splits and diet plans, and builds verified attendance
+            streaks.
+          </p>
+          <div className="mt-5 grid grid-cols-3 gap-3 border-t border-white/[0.08] pt-4">
+            <div>
+              <p className="text-lg font-bold text-[#B9F43A]">30s</p>
+              <p className="text-xs text-[#9aa3ae]">QR window</p>
             </div>
-          ))}
+            <div>
+              <p className="text-lg font-bold text-[#75B8CF]">100m</p>
+              <p className="text-xs text-[#9aa3ae]">GPS check</p>
+            </div>
+            <div>
+              <p className="text-lg font-bold text-[#F2F4F5]">100%</p>
+              <p className="text-xs text-[#9aa3ae]">gym_id scoped</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 05 // SPLIT STUDIO PHOTOGRAPHY DEPTH REVEAL */}
+      {/* SCENE 05 // ALL 11 REAL GYM MANAGEMENT MODULES */}
       <section
         data-floor="4"
         className="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 grid grid-cols-2 gap-4">
-            <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0c0e13]">
-              <img
-                src="/assets/images/gym-interior.webp"
-                alt="Gymtrix equipped training floor"
-                className="parallax-photo w-full h-64 sm:h-80 object-cover"
-                loading="lazy"
-              />
-            </div>
-            <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0c0e13] mt-6">
-              <img
-                src="/assets/images/workout-strength.webp"
-                alt="Strength training equipment"
-                className="parallax-photo w-full h-64 sm:h-80 object-cover"
-                loading="lazy"
-              />
-            </div>
+        <div className="tour-reveal max-w-2xl mb-10">
+          <p className="hud-mono text-[11px] tracking-[0.22em] text-[#75B8CF] mb-2">
+            05 // GYMTRIX SOFTWARE MODULES
+          </p>
+          <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#F2F4F5]">
+            Eleven integrated club modules.
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-[#9aa3ae]">
+            Every operational workflow built into GYMTRIX—select any module to
+            inspect its workspace route.
+          </p>
+        </div>
+
+        <div className="tour-reveal grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {REAL_MODULES.map((mod) => {
+              const Icon = mod.icon;
+              const active = activeMod === mod.id;
+              return (
+                <button
+                  key={mod.id}
+                  type="button"
+                  onClick={() => setActiveMod(mod.id)}
+                  className={`text-left p-4 rounded-xl border transition-all cursor-pointer backdrop-blur-xl ${
+                    active
+                      ? "bg-[#242A32]/90 border-[#B9F43A]/60"
+                      : "bg-[#191E25]/80 border-white/[0.08] hover:border-[#75B8CF]/40"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2.5 font-semibold text-sm text-[#F2F4F5]">
+                      <Icon
+                        className={`w-4 h-4 ${
+                          active ? "text-[#B9F43A]" : "text-[#75B8CF]"
+                        }`}
+                      />
+                      {mod.name}
+                    </span>
+                    <span className="hud-mono text-[10px] text-[#9aa3ae]">
+                      {mod.num}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="lg:col-span-6 reveal-block">
-            <p className="hud-mono text-[11px] tracking-[0.22em] text-[#38bdf8] mb-3">
-              05 // BUILT FOR THE FLOOR
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#f5f6f8]">
-              Software that stays out of the way until you need it.
-            </h2>
-            <p className="mt-4 text-base text-[#8e95a5] leading-relaxed">
-              Whether you run a single strength studio or manage multiple
-              branches, GYMTRIX keeps reception fast, billing transparent, and
-              members accountable.
-            </p>
-
-            <div className="mt-8 grid grid-cols-2 gap-4">
-              {[
-                { k: "30s", v: "Signed QR window" },
-                { k: "100m", v: "GPS gate radius" },
-                { k: "4", v: "Verified RBAC roles" },
-                { k: "100%", v: "Server gym_id scoping" },
-              ].map((m) => (
-                <div
-                  key={m.v}
-                  className="p-4 rounded-xl bg-[#0c0e13]/78 border border-white/[0.08] backdrop-blur-xl"
-                >
-                  <p className="text-2xl font-bold text-[#38bdf8]">{m.k}</p>
-                  <p className="mt-1 text-xs text-[#9aa1b2]">{m.v}</p>
+          <div className="lg:col-span-5">
+            <Tilt3DCard
+              maxTilt={6}
+              className="h-full rounded-2xl bg-[#191E25]/88 border border-white/[0.1] backdrop-blur-2xl p-6 sm:p-8 flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <span className="hud-mono text-[10px] px-2.5 py-1 rounded bg-[#242A32] text-[#75B8CF]">
+                    MODULE {selectedModule.num}
+                  </span>
+                  <span className="hud-mono text-[11px] text-[#9aa3ae]">
+                    {selectedModule.route}
+                  </span>
                 </div>
-              ))}
-            </div>
+                <h3 className="text-2xl font-bold text-[#F2F4F5]">
+                  {selectedModule.name}
+                </h3>
+                <p className="mt-3 text-sm sm:text-base text-[#9aa3ae] leading-relaxed">
+                  {selectedModule.summary}
+                </p>
+              </div>
+
+              <div className="mt-8 pt-5 border-t border-white/[0.08] flex items-center justify-between">
+                <Link
+                  href={isAuthenticated ? selectedModule.route : "/login"}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#B9F43A] text-[#111419] font-semibold text-xs hover:bg-[#c8f75e] transition-colors"
+                >
+                  <span>
+                    {isAuthenticated ? "Open Module" : "Sign in to Access"}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  href="/features"
+                  className="hud-mono text-[11px] text-[#75B8CF] hover:underline"
+                >
+                  All Features →
+                </Link>
+              </div>
+            </Tilt3DCard>
           </div>
         </div>
       </section>
 
-      {/* 06 // ROLES & ACCESS + FAQ */}
+      {/* SCENE 06 // DASHBOARD SHOWCASE */}
       <section
         data-floor="5"
         className="relative py-20 sm:py-28 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
       >
-        <div className="reveal-block max-w-2xl mb-10">
-          <p className="hud-mono text-[11px] tracking-[0.22em] text-[#38bdf8] mb-3">
-            06 // ROLE-BASED ACCESS
-          </p>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#f5f6f8]">
-            Every person sees only their lane.
-          </h2>
+        <div className="tour-reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+          <div>
+            <p className="hud-mono text-[11px] tracking-[0.22em] text-[#75B8CF] mb-2">
+              06 // REAL APPLICATION SHOWCASE
+            </p>
+            <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#F2F4F5]">
+              Inside the GYMTRIX console.
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 bg-[#191E25]/88 border border-white/[0.1] backdrop-blur-xl p-1.5 rounded-lg">
+            {DASHBOARD_TABS.map((t) => {
+              const active = dashTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setDashTab(t.id)}
+                  className={`hud-mono text-[11px] px-3 py-2 rounded-md transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#B9F43A] text-[#111419] font-semibold"
+                      : "text-[#9aa3ae] hover:text-[#F2F4F5]"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-20">
-          {ROLES.map((r) => (
+        <div className="tour-reveal rounded-2xl bg-[#191E25]/86 border border-white/[0.1] backdrop-blur-2xl overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.55)]">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.08] bg-[#111419]/70">
+            <span className="hud-mono text-[11px] text-[#9aa3ae]">
+              {DASHBOARD_TABS.find((t) => t.id === dashTab)?.route}
+            </span>
             <Link
-              key={r.role}
-              href={r.route}
-              className="reveal-block group p-5 rounded-2xl bg-[#0c0e13]/78 border border-white/[0.08] backdrop-blur-xl hover:border-[#38bdf8]/45 transition-colors"
+              href="/dashboard-preview"
+              className="hud-mono text-[10px] text-[#75B8CF] hover:underline"
             >
-              <div className="flex items-center justify-between">
-                <Users className="w-4 h-4 text-[#38bdf8]" />
-                <span className="hud-mono text-[10px] text-[#8e95a5] group-hover:text-[#38bdf8]">
-                  {r.route}
-                </span>
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-[#f5f6f8]">
-                {r.role}
-              </h3>
-              <p className="mt-2 text-sm text-[#8e95a5] leading-relaxed">
-                {r.desc}
-              </p>
+              OPEN FULL PREVIEW →
             </Link>
-          ))}
-        </div>
+          </div>
 
-        {/* FAQ */}
-        <div className="reveal-block max-w-3xl">
-          <p className="hud-mono text-[11px] tracking-[0.22em] text-[#38bdf8] mb-3">
-            FREQUENTLY ASKED
-          </p>
-          <h3 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#f5f6f8] mb-6">
-            Common questions
-          </h3>
-          <div className="space-y-3">
-            {FAQS.map((item) => (
-              <details
-                key={item.q}
-                className="group rounded-xl bg-[#0c0e13]/82 border border-white/[0.08] backdrop-blur-xl px-5 py-4"
-              >
-                <summary className="flex items-center justify-between cursor-pointer list-none font-medium text-[#f5f6f8] text-sm sm:text-base">
-                  <span>{item.q}</span>
-                  <CheckCircle2 className="w-4 h-4 text-[#38bdf8] shrink-0 ml-4 opacity-70 group-open:opacity-100" />
-                </summary>
-                <p className="mt-3 text-sm text-[#8e95a5] leading-relaxed">
-                  {item.a}
-                </p>
-              </details>
-            ))}
+          <div className="p-6 sm:p-8">
+            {dashTab === "overview" && (
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                {[
+                  { label: "Members Directory", route: "/dashboard/members", note: "Plans, codes & status" },
+                  { label: "Today's Attendance", route: "/dashboard/attendance", note: "Inside now & history" },
+                  { label: "Payments & Dues", route: "/dashboard/payments", note: "UPI, cash & receipts" },
+                  { label: "Expenses & Reports", route: "/dashboard/reports", note: "Monthly P&L summary" },
+                ].map((card) => (
+                  <Link
+                    key={card.route}
+                    href={isAuthenticated ? card.route : "/dashboard-preview"}
+                    className="p-5 rounded-xl bg-[#111419]/80 border border-white/[0.08] hover:border-[#75B8CF]/50 transition-colors"
+                  >
+                    <Activity className="w-4 h-4 text-[#75B8CF] mb-3" />
+                    <h3 className="font-semibold text-[#F2F4F5] text-base">
+                      {card.label}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#9aa3ae]">{card.note}</p>
+                    <p className="mt-3 hud-mono text-[10px] text-[#B9F43A]">
+                      {card.route}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {dashTab === "gate" && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="p-6 rounded-xl bg-[#111419]/85 border border-white/[0.08] flex items-center justify-between gap-4">
+                  <div>
+                    <span className="hud-mono text-[10px] text-[#B9F43A]">
+                      ENTRY QR // /dashboard/gate
+                    </span>
+                    <h3 className="mt-2 text-xl font-bold text-[#F2F4F5]">
+                      30s Rotating Gate Check-In
+                    </h3>
+                    <p className="mt-1 text-xs text-[#9aa3ae]">
+                      Signed JWT token • 100m GPS check • Refresh in {qrSecondsLeft}s
+                    </p>
+                  </div>
+                  <div className="w-24 h-24 rounded-lg bg-[#F2F4F5] p-2 shrink-0">
+                    <QrCode className="w-full h-full text-[#111419]" />
+                  </div>
+                </div>
+                <div className="p-6 rounded-xl bg-[#111419]/85 border border-white/[0.08] flex items-center justify-between gap-4">
+                  <div>
+                    <span className="hud-mono text-[10px] text-[#75B8CF]">
+                      SCANNER // /scan
+                    </span>
+                    <h3 className="mt-2 text-xl font-bold text-[#F2F4F5]">
+                      Member & Trainer Scan Flow
+                    </h3>
+                    <p className="mt-1 text-xs text-[#9aa3ae]">
+                      Verifies membership expiry, blocks duplicate entry, logs audit_logs.
+                    </p>
+                  </div>
+                  <div className="w-24 h-24 rounded-lg bg-[#F2F4F5] p-2 shrink-0">
+                    <QrCode className="w-full h-full text-[#111419]" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {dashTab === "member" && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-5 rounded-xl bg-[#111419]/85 border border-white/[0.08]">
+                  <p className="hud-mono text-[10px] text-[#75B8CF]">
+                    /member // MEMBERSHIP
+                  </p>
+                  <h3 className="mt-2 text-lg font-semibold text-[#F2F4F5]">
+                    Plan & Days Remaining
+                  </h3>
+                  <p className="mt-1 text-xs text-[#9aa3ae]">
+                    Scoped strictly to the signed-in member_id and gym_id.
+                  </p>
+                </div>
+                <div className="p-5 rounded-xl bg-[#111419]/85 border border-white/[0.08]">
+                  <p className="hud-mono text-[10px] text-[#75B8CF]">
+                    /member // WORKOUT & DIET
+                  </p>
+                  <h3 className="mt-2 text-lg font-semibold text-[#F2F4F5]">
+                    Today&apos;s Assigned Schedule
+                  </h3>
+                  <p className="mt-1 text-xs text-[#9aa3ae]">
+                    View assigned trainer, workout split, and daily diet plan.
+                  </p>
+                </div>
+                <div className="p-5 rounded-xl bg-[#111419]/85 border border-white/[0.08]">
+                  <p className="hud-mono text-[10px] text-[#75B8CF]">
+                    /member // ATTENDANCE
+                  </p>
+                  <h3 className="mt-2 text-lg font-semibold text-[#F2F4F5]">
+                    Visit Calendar & Rank
+                  </h3>
+                  <p className="mt-1 text-xs text-[#9aa3ae]">
+                    Track monthly visits, payment receipts, and club leaderboard rank.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {dashTab === "reports" && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-5 rounded-xl bg-[#111419]/85 border border-white/[0.08]">
+                  <p className="hud-mono text-[10px] text-[#75B8CF]">REVENUE</p>
+                  <h3 className="mt-2 text-lg font-semibold text-[#F2F4F5]">
+                    Plan Collections Ledger
+                  </h3>
+                  <p className="mt-1 text-xs text-[#9aa3ae]">
+                    Aggregated directly from verified gym_id payments table.
+                  </p>
+                </div>
+                <div className="p-5 rounded-xl bg-[#111419]/85 border border-white/[0.08]">
+                  <p className="hud-mono text-[10px] text-[#75B8CF]">EXPENSES</p>
+                  <h3 className="mt-2 text-lg font-semibold text-[#F2F4F5]">
+                    Club Operating Costs
+                  </h3>
+                  <p className="mt-1 text-xs text-[#9aa3ae]">
+                    Track rent, equipment, and payroll alongside collections.
+                  </p>
+                </div>
+                <div className="p-5 rounded-xl bg-[#111419]/85 border border-white/[0.08]">
+                  <p className="hud-mono text-[10px] text-[#75B8CF]">SECURITY</p>
+                  <h3 className="mt-2 text-lg font-semibold text-[#F2F4F5]">
+                    Audit Trail & Super Admin
+                  </h3>
+                  <p className="mt-1 text-xs text-[#9aa3ae]">
+                    Every scan and admin action recorded in audit_logs.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* 07 // CLOSING CTA */}
+      {/* SCENE 07 // FINAL BRAND EXPERIENCE */}
       <section
         data-floor="6"
         className="relative py-24 sm:py-32 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
       >
-        <div className="reveal-block rounded-3xl bg-[#0c0e13]/88 border border-white/[0.1] backdrop-blur-2xl p-8 sm:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div className="tour-reveal rounded-3xl bg-[#191E25]/88 border border-white/[0.1] backdrop-blur-2xl p-8 sm:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-xl">
-            <p className="hud-mono text-[11px] tracking-[0.22em] text-[#38bdf8] mb-3">
-              07 // LAUNCH YOUR CLUB
-            </p>
-            <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#f5f6f8]">
+            <div className="flex items-center gap-3 mb-4">
+              <img
+                src="/assets/icons/gymtrix-logo.png"
+                alt="GYMTRIX"
+                className="h-9 w-9 rounded object-cover"
+              />
+              <span className="hud-mono text-[11px] tracking-[0.22em] text-[#75B8CF]">
+                07 // GYMTRIX PLATFORM
+              </span>
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#F2F4F5]">
               Ready to run a tighter floor?
             </h2>
-            <p className="mt-4 text-base text-[#8e95a5]">
-              Create your gym workspace in under two minutes with isolated
-              storage, Gate QR attendance, and member portals.
+            <p className="mt-4 text-base text-[#9aa3ae]">
+              Launch your isolated club workspace with 30-second Gate QR
+              attendance, billing, trainer tools, and member portals.
             </p>
           </div>
           <div className="flex flex-wrap gap-3.5">
             <Link
               href="/register"
-              className="btn-sweep inline-flex items-center gap-2.5 px-7 py-4 rounded-md bg-[#f5f6f8] text-[#060709] font-semibold text-sm hover:bg-[#e2e8f0] transition-colors"
+              className="btn-sweep inline-flex items-center gap-2.5 px-7 py-4 rounded-md bg-[#B9F43A] text-[#111419] font-semibold text-sm hover:bg-[#c8f75e] transition-colors"
             >
-              <span>Start Free Workspace</span>
+              <span>Open your gym account</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 px-7 py-4 rounded-md border border-white/[0.14] text-[#f5f6f8] font-medium text-sm hover:bg-white/[0.06] transition-colors"
+              className="inline-flex items-center gap-2 px-7 py-4 rounded-md border border-white/[0.16] text-[#F2F4F5] font-medium text-sm hover:bg-white/[0.06] transition-colors"
             >
               Contact Team
             </Link>

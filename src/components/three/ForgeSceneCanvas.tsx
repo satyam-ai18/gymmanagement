@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import VirtualGymTourCanvas from "./VirtualGymTourCanvas";
 
 interface StudioTheme {
   g1: string;   // Primary equipment / highlight accent
@@ -78,6 +79,20 @@ export interface ForgeSceneProps {
 }
 
 export default function ForgeSceneCanvas({
+  dimmed = false,
+  routeKey = "/",
+  onProgress,
+}: ForgeSceneProps) {
+  if (routeKey === "/" || routeKey === "") {
+    return <VirtualGymTourCanvas onProgress={onProgress} />;
+  }
+
+  return (
+    <ForgeStationCanvas dimmed={dimmed} routeKey={routeKey} onProgress={onProgress} />
+  );
+}
+
+function ForgeStationCanvas({
   dimmed = false,
   routeKey = "/",
   onProgress,

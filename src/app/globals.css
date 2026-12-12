@@ -2,22 +2,24 @@
 
 :root {
   color-scheme: dark;
-  --bg: #060709;
-  --bg-secondary: #0c0e13;
-  --fg: #f5f6f8;
-  --mut: #8e95a5;
-  --acc: #38bdf8;
-  --acc-fg: #060709;
-  --g1: #38bdf8;
-  --g2: #94a3b8;
-  --env1: #06080c;
-  --env2: #090b10;
-  --btn: #f5f6f8;
-  --emg: linear-gradient(95deg, #f5f6f8 0%, #bae6fd 55%, #38bdf8 100%);
-  --line: rgba(245, 246, 248, 0.1);
-  --line-strong: rgba(245, 246, 248, 0.24);
-  --surface: rgba(12, 14, 19, 0.78);
-  --surface-elevated: rgba(17, 20, 27, 0.92);
+  --bg: #111419;
+  --bg-secondary: #191e25;
+  --gunmetal: #242a32;
+  --fg: #f2f4f5;
+  --mut: #9aa3ae;
+  --acc: #b9f43a;
+  --acc-fg: #111419;
+  --steel: #75b8cf;
+  --g1: #b9f43a;
+  --g2: #75b8cf;
+  --env1: #111419;
+  --env2: #191e25;
+  --btn: #b9f43a;
+  --emg: linear-gradient(95deg, #f2f4f5 0%, #75b8cf 100%);
+  --line: rgba(242, 244, 245, 0.1);
+  --line-strong: rgba(242, 244, 245, 0.24);
+  --surface: rgba(25, 30, 37, 0.8);
+  --surface-elevated: rgba(36, 42, 50, 0.9);
   --background: var(--bg);
   --foreground: var(--fg);
 }
@@ -51,8 +53,8 @@ body {
   margin: 0;
   background-color: var(--bg);
   background-image:
-    radial-gradient(60vmax 46vmax at 78% 18%, rgba(56, 189, 248, 0.055), transparent 65%),
-    radial-gradient(58vmax 46vmax at 16% 78%, rgba(148, 163, 184, 0.04), transparent 68%);
+    radial-gradient(60vmax 46vmax at 78% 18%, rgba(117, 184, 207, 0.05), transparent 65%),
+    radial-gradient(58vmax 46vmax at 16% 78%, rgba(185, 244, 58, 0.028), transparent 68%);
   background-attachment: fixed;
   color: var(--fg);
   font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;

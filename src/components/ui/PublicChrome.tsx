@@ -31,12 +31,12 @@ export function PublicHeader() {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-4 px-4 sm:px-8 lg:px-14 py-3.5 whitespace-nowrap bg-[#07080a]/75 backdrop-blur-xl border-b border-white/[0.07]"
+      className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-4 px-4 sm:px-8 lg:px-14 py-3.5 whitespace-nowrap bg-[#111419]/80 backdrop-blur-xl border-b border-white/[0.08]"
     >
       <Link
         href="/"
         onClick={() => setMenuOpen(false)}
-        className="flex items-center gap-2.5 whitespace-nowrap font-bold tracking-[0.2em] text-xs uppercase text-[#f4f2ed] mr-auto"
+        className="flex items-center gap-2.5 whitespace-nowrap font-bold tracking-[0.2em] text-xs uppercase text-[#f2f4f5] mr-auto"
       >
         <img
           src="/assets/icons/gymtrix-logo.png"
@@ -91,7 +91,7 @@ export function PublicHeader() {
         <Link
           href="/register"
           onClick={() => setMenuOpen(false)}
-          className="rounded-md bg-[#f5f6f8] text-[#060709] font-semibold px-4 py-2 text-center hover:bg-[#e2e8f0] transition-colors"
+          className="rounded-md bg-[#b9f43a] text-[#111419] font-semibold px-4 py-2 text-center hover:bg-[#c8f75e] transition-colors"
         >
           Open account
         </Link>
@@ -104,7 +104,7 @@ export function PublicFooter() {
   return (
     <footer
       id="ft"
-      className="relative z-10 border-t border-white/[0.08] bg-[#07080a]/85 backdrop-blur-xl py-12 px-4 sm:px-8 lg:px-14"
+      className="relative z-10 border-t border-white/[0.08] bg-[#111419]/90 backdrop-blur-xl py-12 px-4 sm:px-8 lg:px-14"
     >
       <div className="max-w-[1400px] mx-auto grid grid-cols-1 min-[801px]:grid-cols-[1.4fr_1fr_1.2fr] gap-[28px] min-[801px]:gap-[40px]">
         <div>
