@@ -6,25 +6,23 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { GymArchitecture } from "./GymArchitecture";
 import { GymEquipmentZone } from "./GymEquipmentZone";
-import { GymAthletes } from "./GymAthletes";
-import { GymSoftwareStage } from "./GymSoftwareStage";
 
-// Continuous 7-scene camera waypoints along the architectural gym tour
+// Camera waypoints inside the enclosed commercial gym (z = +16.5 to -68)
 const CAMERA_WAYPOINTS = [
-  { pos: new THREE.Vector3(0.0, 1.85, 16.8), look: new THREE.Vector3(0.0, 1.8, 6.0) },     // 0: Scene 01 Entrance
-  { pos: new THREE.Vector3(0.4, 1.8, -4.5), look: new THREE.Vector3(0.5, 1.5, -16.0) },     // 1: Scene 02 Corridor & Reception
-  { pos: new THREE.Vector3(-0.3, 1.95, -26.5), look: new THREE.Vector3(0.0, 1.3, -36.0) },  // 2: Scene 03 Equipment Zone
-  { pos: new THREE.Vector3(0.2, 2.0, -50.0), look: new THREE.Vector3(0.0, 1.3, -60.0) },    // 3: Scene 04 Active Athletes
-  { pos: new THREE.Vector3(0.0, 2.1, -74.0), look: new THREE.Vector3(0.0, 1.7, -85.0) },    // 4: Scene 05 Management Modules
-  { pos: new THREE.Vector3(-1.4, 2.0, -96.5), look: new THREE.Vector3(1.6, 1.8, -104.0) },  // 5: Scene 06 Dashboard Monitor
-  { pos: new THREE.Vector3(0.0, 2.2, -116.5), look: new THREE.Vector3(0.0, 2.3, -126.0) },  // 6: Scene 07 Final Brand Arch
+  { pos: new THREE.Vector3(0.0, 1.85, 16.5), look: new THREE.Vector3(0.0, 1.8, 4.0) },     // 0: Glass Storefront Entrance
+  { pos: new THREE.Vector3(0.4, 1.8, 1.5), look: new THREE.Vector3(1.2, 1.5, -14.0) },     // 1: Reception & Entry Corridor
+  { pos: new THREE.Vector3(-0.6, 1.9, -15.5), look: new THREE.Vector3(-2.4, 1.2, -27.0) }, // 2: Dumbbell Gallery & Mirrors
+  { pos: new THREE.Vector3(0.5, 2.0, -32.0), look: new THREE.Vector3(-1.2, 1.35, -46.0) }, // 3: Squat Racks & Cable Zone
+  { pos: new THREE.Vector3(0.2, 2.1, -46.0), look: new THREE.Vector3(1.5, 1.3, -58.0) },   // 4: Cardio & Turf Conditioning
+  { pos: new THREE.Vector3(-1.2, 2.2, -60.0), look: new THREE.Vector3(0.5, 1.4, -72.0) },  // 5: Full Floor Perspective
+  { pos: new THREE.Vector3(0.0, 2.35, -70.0), look: new THREE.Vector3(0.0, 1.8, -28.0) },  // 6: Architectural Overview Lookback
 ];
 
 const EQUIPMENT_PRESETS = [
   { ox: 0.0, oy: 0.0, oz: 0.0, lx: 0.0, ly: 0.0 },
-  { ox: -1.8, oy: -0.2, oz: -4.2, lx: -2.2, ly: -0.1 }, // Squat Rack & Barbell
-  { ox: 2.0, oy: 0.1, oz: -5.5, lx: 2.4, ly: 0.0 },    // Cable Machine
-  { ox: 2.2, oy: 0.2, oz: -1.5, lx: 2.6, ly: -0.2 },   // Treadmills & Cardio
+  { ox: -2.0, oy: -0.2, oz: -14.0, lx: -2.6, ly: -0.1 }, // Squat Racks
+  { ox: 1.8, oy: 0.1, oz: 2.0, lx: 3.4, ly: 0.0 },     // Cable Crossover
+  { ox: 2.2, oy: 0.2, oz: -18.0, lx: 3.8, ly: -0.15 }, // Treadmills
 ];
 
 function TourRig({
@@ -89,7 +87,11 @@ function TourRig({
     }
 
     scrollProgressRef.current += (rawFrac - scrollProgressRef.current) * 0.08;
-    const clamped = THREE.MathUtils.clamp(scrollProgressRef.current, 0, CAMERA_WAYPOINTS.length - 1);
+    const clamped = THREE.MathUtils.clamp(
+      scrollProgressRef.current,
+      0,
+      CAMERA_WAYPOINTS.length - 1
+    );
     const i0 = Math.floor(clamped);
     const i1 = Math.min(CAMERA_WAYPOINTS.length - 1, i0 + 1);
     const alpha = clamped - i0;
@@ -97,7 +99,6 @@ function TourRig({
     targetPos.current.copy(CAMERA_WAYPOINTS[i0].pos).lerp(CAMERA_WAYPOINTS[i1].pos, alpha);
     targetLook.current.copy(CAMERA_WAYPOINTS[i0].look).lerp(CAMERA_WAYPOINTS[i1].look, alpha);
 
-    // Apply interactive equipment preset offset smoothly
     const presetGoal = EQUIPMENT_PRESETS[presetRef.current];
     presetLerpRef.current.ox += (presetGoal.ox - presetLerpRef.current.ox) * 0.06;
     presetLerpRef.current.oy += (presetGoal.oy - presetLerpRef.current.oy) * 0.06;
@@ -106,9 +107,9 @@ function TourRig({
     presetLerpRef.current.ly += (presetGoal.ly - presetLerpRef.current.ly) * 0.06;
 
     const wide = size.width / Math.max(1, size.height) > 1.15;
-    const mobileZPull = wide ? 0 : 3.2;
-    const mx = reducedMotion ? 0 : mouseRef.current.x * 0.65;
-    const my = reducedMotion ? 0 : mouseRef.current.y * 0.35;
+    const mobileZPull = wide ? 0 : 2.6;
+    const mx = reducedMotion ? 0 : mouseRef.current.x * 0.55;
+    const my = reducedMotion ? 0 : mouseRef.current.y * 0.3;
 
     camera.position.set(
       targetPos.current.x + mx + (wide ? presetLerpRef.current.ox : 0),
@@ -125,25 +126,23 @@ function TourRig({
   return (
     <>
       <color attach="background" args={["#111419"]} />
-      <fog attach="fog" args={["#111419", 10, 48]} />
+      <fog attach="fog" args={["#111419", 18, 62]} />
 
-      <ambientLight intensity={0.45} color="#F2F4F5" />
+      <ambientLight intensity={0.55} color="#F2F4F5" />
       <directionalLight
-        position={[6, 14, 10]}
-        intensity={1.35}
+        position={[5, 12, 8]}
+        intensity={1.3}
         color="#F2F4F5"
         castShadow
         shadow-mapSize={[1024, 1024]}
       />
 
       <Suspense fallback={null}>
-        <Environment files="/assets/textures/studio_small_09_1k.hdr" environmentIntensity={0.55} />
+        <Environment files="/assets/textures/studio_small_09_1k.hdr" environmentIntensity={0.62} />
       </Suspense>
 
       <GymArchitecture scrollProgressRef={scrollProgressRef} reducedMotion={reducedMotion} />
       <GymEquipmentZone />
-      <GymAthletes reducedMotion={reducedMotion} />
-      <GymSoftwareStage reducedMotion={reducedMotion} />
     </>
   );
 }
@@ -168,12 +167,12 @@ export default function VirtualGymTourCanvas({
       <Canvas
         shadows
         dpr={[1, 1.75]}
-        camera={{ fov: 44, near: 0.1, far: 160, position: [0, 1.85, 16.8] }}
+        camera={{ fov: 46, near: 0.1, far: 140, position: [0, 1.85, 16.5] }}
         gl={{
           antialias: true,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.1,
+          toneMappingExposure: 1.15,
         }}
       >
         <TourRig

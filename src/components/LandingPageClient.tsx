@@ -352,35 +352,56 @@ export default function LandingPageClient({
         </div>
       </section>
 
-      {/* SCENE 04 // PEOPLE EXERCISING */}
+      {/* SCENE 04 // TRAINING & COACHING FLOOR (REAL PHOTOGRAPHY + METRICS) */}
       <section
         data-floor="3"
-        className="relative min-h-[85vh] flex items-end justify-end pb-16 sm:pb-24 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
+        className="relative min-h-[85vh] flex items-center py-20 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
       >
-        <div className="tour-reveal max-w-lg rounded-2xl bg-[#191E25]/82 border border-white/[0.1] backdrop-blur-xl p-6 sm:p-8">
-          <p className="hud-mono text-[11px] tracking-[0.22em] text-[#75B8CF] mb-2">
-            04 // ACTIVE TRAINING ZONES
-          </p>
-          <h2 className="text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-[#F2F4F5]">
-            Live occupancy, trainers, and member consistency.
-          </h2>
-          <p className="mt-3 text-sm sm:text-base text-[#9aa3ae] leading-relaxed">
-            Every athlete on the floor checks in via Gate QR, follows trainer
-            workout splits and diet plans, and builds verified attendance
-            streaks.
-          </p>
-          <div className="mt-5 grid grid-cols-3 gap-3 border-t border-white/[0.08] pt-4">
-            <div>
-              <p className="text-lg font-bold text-[#B9F43A]">30s</p>
-              <p className="text-xs text-[#9aa3ae]">QR window</p>
+        <div className="tour-reveal w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-6 grid grid-cols-2 gap-4">
+            <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#191E25]">
+              <img
+                src="/assets/images/workout-strength.webp"
+                alt="Strength training on the commercial gym floor"
+                className="w-full h-64 sm:h-80 object-cover"
+                loading="lazy"
+              />
             </div>
-            <div>
-              <p className="text-lg font-bold text-[#75B8CF]">100m</p>
-              <p className="text-xs text-[#9aa3ae]">GPS check</p>
+            <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#191E25] mt-6">
+              <img
+                src="/assets/images/trainer-coaching.webp"
+                alt="Personal trainer coaching member on the floor"
+                className="w-full h-64 sm:h-80 object-cover"
+                loading="lazy"
+              />
             </div>
-            <div>
-              <p className="text-lg font-bold text-[#F2F4F5]">100%</p>
-              <p className="text-xs text-[#9aa3ae]">gym_id scoped</p>
+          </div>
+
+          <div className="lg:col-span-6 rounded-2xl bg-[#191E25]/85 border border-white/[0.1] backdrop-blur-xl p-6 sm:p-8">
+            <p className="hud-mono text-[11px] tracking-[0.22em] text-[#75B8CF] mb-2">
+              04 // ACTIVE TRAINING & COACHING
+            </p>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-[#F2F4F5]">
+              Live occupancy, trainers, and member consistency.
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#9aa3ae] leading-relaxed">
+              Every member on the floor checks in via rotating Gate QR, follows
+              trainer workout splits and diet plans, and builds verified
+              attendance streaks.
+            </p>
+            <div className="mt-5 grid grid-cols-3 gap-3 border-t border-white/[0.08] pt-4">
+              <div>
+                <p className="text-lg font-bold text-[#B9F43A]">30s</p>
+                <p className="text-xs text-[#9aa3ae]">QR window</p>
+              </div>
+              <div>
+                <p className="text-lg font-bold text-[#75B8CF]">100m</p>
+                <p className="text-xs text-[#9aa3ae]">GPS check</p>
+              </div>
+              <div>
+                <p className="text-lg font-bold text-[#F2F4F5]">100%</p>
+                <p className="text-xs text-[#9aa3ae]">gym_id scoped</p>
+              </div>
             </div>
           </div>
         </div>
