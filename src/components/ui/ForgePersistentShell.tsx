@@ -102,7 +102,7 @@ export function ForgePersistentShell({ children }: { children: React.ReactNode }
 
   return (
     <>
-      {mounted && (
+      {false && mounted && (
         <ForgeSceneCanvas
           dimmed={isDashboard}
           routeKey={pathname || "/"}
@@ -111,7 +111,7 @@ export function ForgePersistentShell({ children }: { children: React.ReactNode }
       )}
 
       {/* Initial Loader Counter (Home only, auto-dismisses when assets reach 100%) */}
-      {isHome && !loaderDone && (
+      {false && isHome && !loaderDone && (
         <div
           className="fixed inset-0 z-50 bg-[var(--bg)] flex flex-col items-center justify-center gap-4 transition-opacity duration-500"
           role="status"
@@ -151,3 +151,5 @@ export function ForgePersistentShell({ children }: { children: React.ReactNode }
     </>
   );
 }
+
+
