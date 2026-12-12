@@ -2,22 +2,22 @@
 
 :root {
   color-scheme: dark;
-  --bg: #08090B;
-  --bg-secondary: #111015;
-  --fg: #F5F3F0;
-  --mut: #A6A2AA;
-  --acc: #B8FF35;
-  --acc-fg: #08090B;
-  --g1: #B8FF35;
-  --g2: #38BDF8;
-  --env1: #0D1420;
-  --env2: #0F1710;
+  --bg: #07080a;
+  --bg-secondary: #0e1015;
+  --fg: #f4f2ed;
+  --mut: #9498a3;
+  --acc: #c8ff3d;
+  --acc-fg: #07080a;
+  --g1: #c8ff3d;
+  --g2: #38bdf8;
+  --env1: #090d12;
+  --env2: #0a0c10;
   --btn: var(--acc);
-  --emg: linear-gradient(95deg, var(--g1) 0%, #E2E8F0 55%, var(--g2) 100%);
-  --line: rgba(245, 243, 240, 0.14);
-  --line-strong: rgba(245, 243, 240, 0.3);
-  --surface: rgba(17, 16, 21, 0.82);
-  --surface-elevated: rgba(17, 16, 21, 0.94);
+  --emg: linear-gradient(95deg, #f4f2ed 0%, var(--acc) 100%);
+  --line: rgba(244, 242, 237, 0.12);
+  --line-strong: rgba(244, 242, 237, 0.28);
+  --surface: rgba(14, 16, 21, 0.78);
+  --surface-elevated: rgba(18, 20, 27, 0.92);
   --background: var(--bg);
   --foreground: var(--fg);
 }
@@ -51,15 +51,13 @@ body {
   margin: 0;
   background-color: var(--bg);
   background-image:
-    radial-gradient(65vmax 50vmax at 78% 22%, color-mix(in srgb, var(--g1) 12%, transparent), transparent 64%),
-    radial-gradient(60vmax 50vmax at 18% 72%, color-mix(in srgb, var(--g2) 11%, transparent), transparent 66%),
-    radial-gradient(90vmax 60vmax at 50% 50%, color-mix(in srgb, var(--env1) 70%, transparent), transparent 78%);
+    radial-gradient(60vmax 46vmax at 78% 18%, rgba(200, 255, 61, 0.045), transparent 65%),
+    radial-gradient(58vmax 46vmax at 16% 78%, rgba(56, 189, 248, 0.04), transparent 68%);
   background-attachment: fixed;
   color: var(--fg);
   font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
   overflow-x: hidden;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  transition: background-color 0.4s ease;
 }
 
 .em-grad {

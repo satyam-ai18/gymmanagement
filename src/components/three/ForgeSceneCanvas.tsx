@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 
 interface StudioTheme {
   g1: string;   // Primary equipment / highlight accent
@@ -131,6 +134,31 @@ export default function ForgeSceneCanvas({
 
     const fog = new THREE.FogExp2(envCol.getHex(), 0.022);
     scene.fog = fog;
+
+    // Studio HDRI environment reflections for authentic brushed steel & rubber sheen
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    disposables.push(pmrem);
+
+    const rgbeLoader = new RGBELoader();
+    rgbeLoader.load(
+      "/assets/textures/studio_small_09_1k.hdr",
+      (hdrTex) => {
+        if (isDisposed) {
+          hdrTex.dispose();
+          return;
+        }
+        const envRT = pmrem.fromEquirectangular(hdrTex);
+        scene.environment = envRT.texture;
+        scene.environmentIntensity = 0.72;
+        hdrTex.dispose();
+        disposables.push(envRT);
+      },
+      undefined,
+      () => {
+        // Fallback to procedural lights already in scene
+      }
+    );
 
     // Crisp studio lighting so metallic gym equipment is clearly visible and sculpted
     scene.add(new THREE.HemisphereLight(0xf8fafc, 0x22252e, 1.35));
@@ -538,7 +566,7 @@ export default function ForgeSceneCanvas({
     const floorMat = new THREE.MeshStandardMaterial({
       map: floorTex,
       metalness: 0.25,
-      roughness: 0.6,
+      roughness: 0.62,
       transparent: true,
     });
     floorMat.onBeforeCompile = (shader) => {
@@ -548,6 +576,32 @@ export default function ForgeSceneCanvas({
       );
     };
     disposables.push(floorMat);
+
+    // Upgrade floor with real architectural rubber tile texture when loaded
+    const texLoader = new THREE.TextureLoader();
+    texLoader.load(
+      "/assets/textures/rubber_tiles_1k.jpg",
+      (realFloorTex) => {
+        if (isDisposed) {
+          realFloorTex.dispose();
+          return;
+        }
+        realFloorTex.wrapS = realFloorTex.wrapT = THREE.RepeatWrapping;
+        realFloorTex.repeat.set(48, 48);
+        realFloorTex.colorSpace = THREE.SRGBColorSpace;
+        realFloorTex.anisotropy = renderer?.capabilities.getMaxAnisotropy() ?? 4;
+        floorMat.map = realFloorTex;
+        floorMat.color.setHex(0x6e7382);
+        floorMat.roughness = 0.72;
+        floorMat.metalness = 0.18;
+        floorMat.needsUpdate = true;
+        disposables.push(realFloorTex);
+      },
+      undefined,
+      () => {
+        // Keep procedural tile grid fallback
+      }
+    );
 
     const floor = new THREE.Mesh(track(new THREE.PlaneGeometry(400, 400)), floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -596,6 +650,71 @@ export default function ForgeSceneCanvas({
         pools.push(p);
       });
     });
+
+    const stCount = st.length;
+    // Optionally enrich stations & architectural backdrop with real GLB 3D assets
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+    disposables.push({ dispose: () => dracoLoader.dispose() });
+
+    const normalizeAndMountGlb = (
+      url: string,
+      targetGroup: THREE.Group,
+      targetSize: number,
+      tintHex?: number
+    ) => {
+      gltfLoader.load(
+        url,
+        (gltf) => {
+          if (isDisposed || !gltf.scene) return;
+          const root = gltf.scene;
+          const box = new THREE.Box3().setFromObject(root);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+          const s = targetSize / maxDim;
+          root.scale.setScalar(s);
+          root.position.set(-center.x * s, -center.y * s, -center.z * s);
+          root.traverse((obj) => {
+            if ((obj as THREE.Mesh).isMesh) {
+              const mesh = obj as THREE.Mesh;
+              if (tintHex !== undefined && mesh.material instanceof THREE.MeshStandardMaterial) {
+                mesh.material.color.lerp(new THREE.Color(tintHex), 0.35);
+                mesh.material.metalness = Math.max(mesh.material.metalness, 0.55);
+                mesh.material.roughness = Math.min(mesh.material.roughness, 0.42);
+              }
+            }
+          });
+          targetGroup.add(root);
+        },
+        undefined,
+        () => {
+          // Keep procedural brushed-steel station
+        }
+      );
+    };
+
+    if (stCount > 2) {
+      const envFrame = new THREE.Group();
+      envFrame.position.set(0, -1.9, -SP * 1.4);
+      scene.add(envFrame);
+      normalizeAndMountGlb("/assets/3d/gym-environment.glb", envFrame, 28, 0x161922);
+
+      // Subtle companion prop accents flanking stations 1 and 2
+      const prop1Anchor = new THREE.Group();
+      prop1Anchor.position.set(-2.3, -0.5, 0.8);
+      st[1].add(prop1Anchor);
+      normalizeAndMountGlb("/assets/3d/gym-prop-1.glb", prop1Anchor, 1.9, 0x2a2f3a);
+
+      const prop2Anchor = new THREE.Group();
+      prop2Anchor.position.set(2.2, -0.5, 0.8);
+      st[2].add(prop2Anchor);
+      normalizeAndMountGlb("/assets/3d/gym-prop-2.glb", prop2Anchor, 1.9, 0x2a2f3a);
+    }
 
     // Subtle floating studio dust particles
     const particleCount = 120;
@@ -648,6 +767,23 @@ export default function ForgeSceneCanvas({
     };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
 
+    // Interactive camera presets triggered by Hero 3D Studio controls
+    const PRESETS = [
+      { ox: 0.0, oy: 0.0, oz: 0.0, lx: 0.0, ly: 0.2 },     // 0: Hero Barbell
+      { ox: -2.4, oy: 0.7, oz: -1.8, lx: 1.4, ly: 0.35 },  // 1: Power Rack Angle
+      { ox: 2.6, oy: 1.1, oz: -3.2, lx: -1.2, ly: 0.1 },   // 2: Kettlebell Orbit
+      { ox: 0.0, oy: 2.8, oz: 3.4, lx: 0.0, ly: -0.4 },    // 3: Wide Studio Arena
+    ];
+    let targetPreset = 0;
+    const camOff = { ox: 0, oy: 0, oz: 0, lx: 0, ly: 0 };
+    const onCameraPreset = (ev: Event) => {
+      const idx = (ev as CustomEvent<{ index?: number }>).detail?.index;
+      if (typeof idx === "number" && idx >= 0 && idx < PRESETS.length) {
+        targetPreset = idx;
+      }
+    };
+    window.addEventListener("gymtrix-camera-preset", onCameraPreset);
+
     const scrollFraction = () => {
       if (sectionCenters.length === 0) return 0;
       const y = window.scrollY + window.innerHeight / 2;
@@ -688,6 +824,13 @@ export default function ForgeSceneCanvas({
       const target = fixedIdx !== null ? fixedIdx : scrollFraction();
       cur += (target - cur) * 0.07;
 
+      const pGoal = fixedIdx === null ? PRESETS[targetPreset] : PRESETS[0];
+      camOff.ox += (pGoal.ox - camOff.ox) * 0.06;
+      camOff.oy += (pGoal.oy - camOff.oy) * 0.06;
+      camOff.oz += (pGoal.oz - camOff.oz) * 0.06;
+      camOff.lx += (pGoal.lx - camOff.lx) * 0.06;
+      camOff.ly += (pGoal.ly - camOff.ly) * 0.06;
+
       const z = -cur * SP;
       const heroScroll =
         fixedIdx === null && typeof window !== "undefined"
@@ -695,9 +838,9 @@ export default function ForgeSceneCanvas({
           : 0;
       const zoomFactor = 1 + (reducedMotion ? 0 : heroScroll * (wide ? 0.15 : 0.04));
       const baseZo = wide ? 10.5 : 24.5;
-      const zo = baseZo / zoomFactor;
-      camera.position.set(mx * 1.3, 1.5 - my * 0.7, z + zo);
-      camera.lookAt(0, 0.2, z - 4);
+      const zo = baseZo / zoomFactor + (wide ? camOff.oz : 0);
+      camera.position.set(mx * 1.3 + (wide ? camOff.ox : 0), 1.5 - my * 0.7 + (wide ? camOff.oy : 0), z + zo);
+      camera.lookAt(wide ? camOff.lx : 0, 0.2 + (wide ? camOff.ly : 0), z - 4);
 
       keyLight.position.set(3, 7, z + 6);
       rm1.position.set(-7, 2.5, z - 2);
@@ -766,6 +909,7 @@ export default function ForgeSceneCanvas({
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("gymtrix-camera-preset", onCameraPreset);
       disposables.forEach((d) => d.dispose());
       renderer?.dispose();
     };
