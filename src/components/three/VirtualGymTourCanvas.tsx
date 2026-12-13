@@ -107,18 +107,27 @@ function TourRig({
     presetLerpRef.current.ly += (presetGoal.ly - presetLerpRef.current.ly) * 0.06;
 
     const wide = size.width / Math.max(1, size.height) > 1.15;
-    const mobileZPull = wide ? 0 : 2.6;
+    const pScale = wide ? 1 : 0.65;
+    const mobileZPull = wide ? 0 : 2.2;
     const mx = reducedMotion ? 0 : mouseRef.current.x * 0.55;
     const my = reducedMotion ? 0 : mouseRef.current.y * 0.3;
 
+    if (camera instanceof THREE.PerspectiveCamera) {
+      const targetFov = wide ? 46 : 54;
+      if (Math.abs(camera.fov - targetFov) > 0.1) {
+        camera.fov += (targetFov - camera.fov) * 0.1;
+        camera.updateProjectionMatrix();
+      }
+    }
+
     camera.position.set(
-      targetPos.current.x + mx + (wide ? presetLerpRef.current.ox : 0),
-      targetPos.current.y - my + (wide ? presetLerpRef.current.oy : 0),
-      targetPos.current.z + mobileZPull + (wide ? presetLerpRef.current.oz : 0)
+      targetPos.current.x + mx + presetLerpRef.current.ox * pScale,
+      targetPos.current.y - my + presetLerpRef.current.oy * pScale,
+      targetPos.current.z + mobileZPull + presetLerpRef.current.oz * pScale
     );
     camera.lookAt(
-      targetLook.current.x + (wide ? presetLerpRef.current.lx : 0),
-      targetLook.current.y + (wide ? presetLerpRef.current.ly : 0),
+      targetLook.current.x + presetLerpRef.current.lx * pScale,
+      targetLook.current.y + presetLerpRef.current.ly * pScale,
       targetLook.current.z
     );
   });
@@ -155,20 +164,25 @@ export default function VirtualGymTourCanvas({
 }) {
   const scrollProgressRef = useRef(0);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     setReducedMotion(
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     );
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
     onProgress?.(100);
+    return () => window.removeEventListener("resize", checkMobile);
   }, [onProgress]);
 
   return (
     <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
       <Canvas
         shadows
-        dpr={[1, 1.75]}
-        camera={{ fov: 46, near: 0.1, far: 140, position: [0, 1.85, 16.5] }}
+        dpr={isMobile ? [1, 1.25] : [1, 1.75]}
+        camera={{ fov: isMobile ? 54 : 46, near: 0.1, far: 140, position: [0, 1.85, 16.5] }}
         gl={{
           antialias: true,
           powerPreference: "high-performance",

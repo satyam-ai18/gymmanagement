@@ -282,9 +282,9 @@ export default function LandingPageClient({
       {/* SCENE 02 // ENTERING THE GYM (CORRIDOR & RECEPTION) */}
       <section
         data-floor="1"
-        className="relative min-h-[85vh] flex items-end pb-16 sm:pb-24 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
+        className="relative min-h-[74vh] sm:min-h-[85vh] flex items-end pb-12 sm:pb-24 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
       >
-        <div className="tour-reveal max-w-lg rounded-2xl bg-[#191E25]/82 border border-white/[0.1] backdrop-blur-xl p-6 sm:p-8">
+        <div className="tour-reveal w-full max-w-lg rounded-2xl bg-[#191E25]/82 border border-white/[0.1] backdrop-blur-xl p-5 sm:p-8">
           <p className="hud-mono text-[11px] tracking-[0.22em] text-[#75B8CF] mb-2">
             02 // RECEPTION & ENTRY CORRIDOR
           </p>
@@ -311,9 +311,9 @@ export default function LandingPageClient({
       {/* SCENE 03 // EQUIPMENT SHOWCASE */}
       <section
         data-floor="2"
-        className="relative min-h-[90vh] flex flex-col justify-between py-20 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
+        className="relative min-h-[78vh] sm:min-h-[90vh] flex flex-col justify-between py-14 sm:py-20 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
       >
-        <div className="tour-reveal max-w-lg rounded-2xl bg-[#191E25]/82 border border-white/[0.1] backdrop-blur-xl p-6 sm:p-8">
+        <div className="tour-reveal w-full max-w-lg rounded-2xl bg-[#191E25]/82 border border-white/[0.1] backdrop-blur-xl p-5 sm:p-8">
           <p className="hud-mono text-[11px] tracking-[0.22em] text-[#75B8CF] mb-2">
             03 // EQUIPMENT FLOOR
           </p>
@@ -352,12 +352,12 @@ export default function LandingPageClient({
         </div>
       </section>
 
-      {/* SCENE 04 // LIVE 3D ACTIVE TRAINING & CARDIO FLOOR */}
+      {/* SCENE 04 // CARDIO & CONDITIONING ZONE */}
       <section
         data-floor="3"
-        className="relative min-h-[85vh] flex items-end justify-end pb-16 sm:pb-24 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
+        className="relative min-h-[74vh] sm:min-h-[85vh] flex items-end justify-end pb-12 sm:pb-24 px-4 sm:px-8 lg:px-14 max-w-[1400px] mx-auto"
       >
-        <div className="tour-reveal max-w-lg rounded-2xl bg-[#191E25]/82 border border-white/[0.1] backdrop-blur-xl p-6 sm:p-8">
+        <div className="tour-reveal w-full max-w-lg rounded-2xl bg-[#191E25]/82 border border-white/[0.1] backdrop-blur-xl p-5 sm:p-8">
           <p className="hud-mono text-[11px] tracking-[0.22em] text-[#75B8CF] mb-2">
             04 // CARDIO & CONDITIONING ZONE
           </p>
