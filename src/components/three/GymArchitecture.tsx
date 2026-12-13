@@ -23,6 +23,8 @@ export function GymArchitecture({
   const leftDoorRef = useRef<THREE.Group>(null);
   const rightDoorRef = useRef<THREE.Group>(null);
   const glbFloorRef = useRef<THREE.Group>(null);
+  const innerGateLeftRef = useRef<Array<{ obj: THREE.Object3D; baseX: number }>>([]);
+  const innerGateRightRef = useRef<Array<{ obj: THREE.Object3D; baseX: number }>>([]);
 
   const floorTexture = useMemo(() => {
     const loader = new THREE.TextureLoader();
@@ -66,6 +68,21 @@ export function GymArchitecture({
               mesh.material.roughness = 0.78;
             }
           }
+          // Capture center interior partition panels so they slide open like a gate on scroll
+          const n = obj.name || "";
+          if (
+            n === "090-mirror-wall-panel" ||
+            n === "091-mirror-wall-panel" ||
+            n === "092-mirror-wall-panel" ||
+            n === "102-wall-clock"
+          ) {
+            innerGateLeftRef.current.push({ obj, baseX: obj.position.x });
+          } else if (
+            n === "093-mirror-wall-panel" ||
+            n === "094-mirror-wall-panel"
+          ) {
+            innerGateRightRef.current.push({ obj, baseX: obj.position.x });
+          }
         });
         glbFloorRef.current.add(root);
       },
@@ -77,11 +94,14 @@ export function GymArchitecture({
       disposed = true;
       draco.dispose();
       floorTexture.dispose();
+      innerGateLeftRef.current = [];
+      innerGateRightRef.current = [];
     };
   }, [floorTexture]);
 
   useFrame(() => {
     const p = scrollProgressRef.current;
+    // Outer glass entrance doors (Scene 01 -> 02)
     const openAmount = reducedMotion
       ? 1
       : THREE.MathUtils.clamp((p - 0.03) / 0.65, 0, 1);
@@ -90,6 +110,20 @@ export function GymArchitecture({
 
     if (leftDoorRef.current) leftDoorRef.current.position.x = -1.1 - slideOffset;
     if (rightDoorRef.current) rightDoorRef.current.position.x = 1.1 + slideOffset;
+
+    // Inner workout-zone gate panels (Scene 03 -> 04)
+    const innerOpen = reducedMotion
+      ? 1
+      : THREE.MathUtils.clamp((p - 1.55) / 0.95, 0, 1);
+    const innerEased = 1 - Math.pow(1 - innerOpen, 3);
+    const innerSlide = innerEased * 2.6;
+
+    innerGateLeftRef.current.forEach(({ obj, baseX }) => {
+      obj.position.x = baseX - innerSlide;
+    });
+    innerGateRightRef.current.forEach(({ obj, baseX }) => {
+      obj.position.x = baseX + innerSlide;
+    });
   });
 
   const bayZs = [4, -4, -12, -20, -28, -36, -44, -52, -60, -68, -76];
