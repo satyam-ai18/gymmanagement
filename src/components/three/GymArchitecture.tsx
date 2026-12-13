@@ -113,35 +113,34 @@ export function GymArchitecture({
       {/* CENTER-RIGHT SPRINT TURF LANE */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1.45, 0.012, -40]} receiveShadow>
         <planeGeometry args={[1.85, 52]} />
-        <meshStandardMaterial color="#18221e" roughness={0.95} metalness={0.02} />
+        <meshStandardMaterial color="#1a3428" roughness={0.92} metalness={0.02} />
       </mesh>
       {[-18, -26, -34, -42, -50, -58, -64].map((tz) => (
         <mesh key={tz} rotation={[-Math.PI / 2, 0, 0]} position={[1.45, 0.015, tz]}>
           <planeGeometry args={[1.75, 0.06]} />
-          <meshStandardMaterial color="#58616e" roughness={0.9} />
+          <meshStandardMaterial color="#9aa6b5" roughness={0.85} />
         </mesh>
       ))}
 
       {/* LEFT & RIGHT ENCLOSED ARCHITECTURAL WALLS */}
       <mesh position={[-8.1, 2.5, -36]} receiveShadow>
         <boxGeometry args={[0.3, 5.0, 92]} />
-        <meshStandardMaterial color="#15181e" roughness={0.78} metalness={0.15} />
+        <meshStandardMaterial color="#1a1f26" roughness={0.72} metalness={0.18} />
       </mesh>
       <mesh position={[8.1, 2.5, -36]} receiveShadow>
         <boxGeometry args={[0.3, 5.0, 92]} />
-        <meshStandardMaterial color="#15181e" roughness={0.78} metalness={0.15} />
+        <meshStandardMaterial color="#1a1f26" roughness={0.72} metalness={0.18} />
       </mesh>
 
-      {/* BACK END ARCHITECTURAL WALL (z = -82) */}
+      {/* BACK END ARCHITECTURAL WALL (z = -82) WITH WARM WALNUT SLATS */}
       <mesh position={[0, 2.5, -82]} receiveShadow>
         <boxGeometry args={[16.5, 5.0, 0.4]} />
-        <meshStandardMaterial color="#14171c" roughness={0.72} metalness={0.2} />
+        <meshStandardMaterial color="#151920" roughness={0.7} metalness={0.2} />
       </mesh>
-      {/* Architectural Vertical Wood/Graphite Slats on Back Wall */}
       {[-6.5, -5.2, -3.9, -2.6, -1.3, 0, 1.3, 2.6, 3.9, 5.2, 6.5].map((bx) => (
         <mesh key={bx} position={[bx, 2.5, -81.72]}>
-          <boxGeometry args={[0.18, 4.6, 0.14]} />
-          <meshStandardMaterial color="#242A32" roughness={0.55} metalness={0.35} />
+          <boxGeometry args={[0.2, 4.6, 0.14]} />
+          <meshStandardMaterial color="#4a3426" roughness={0.58} metalness={0.15} />
         </mesh>
       ))}
 
@@ -155,13 +154,13 @@ export function GymArchitecture({
           <mesh>
             <planeGeometry args={[4.8, 3.0]} />
             <meshStandardMaterial
-              color="#1c2430"
-              emissive="#47596e"
-              emissiveIntensity={0.22}
+              color="#26201a"
+              emissive="#f5cba0"
+              emissiveIntensity={0.28}
               roughness={0.35}
             />
           </mesh>
-          <pointLight position={[0, -0.5, 0]} color="#edf3fa" intensity={11} distance={22} />
+          <pointLight position={[0, -0.5, 0]} color="#ffe6c7" intensity={14} distance={24} />
         </group>
       ))}
 
@@ -182,17 +181,17 @@ export function GymArchitecture({
             <boxGeometry args={[16.0, 0.28, 0.26]} />
             <meshStandardMaterial color="#191E25" metalness={0.65} roughness={0.4} />
           </mesh>
-          {/* Recessed Linear Architectural Light */}
+          {/* Recessed Linear Warm Architectural Light */}
           <mesh position={[0, 4.66, 0]}>
             <boxGeometry args={[10.5, 0.03, 0.09]} />
             <meshStandardMaterial
-              color="#F2F4F5"
-              emissive="#F2F4F5"
-              emissiveIntensity={0.85}
+              color="#ffe4c4"
+              emissive="#ffd6a5"
+              emissiveIntensity={0.9}
             />
           </mesh>
           {idx % 2 === 0 && (
-            <pointLight position={[0, 4.35, 0]} color="#F2F4F5" intensity={9} distance={18} />
+            <pointLight position={[0, 4.35, 0]} color="#ffe4c4" intensity={11} distance={20} />
           )}
         </group>
       ))}
@@ -340,12 +339,18 @@ export function GymArchitecture({
       <group position={[4.2, 0, -4]}>
         <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.1, 1.1, 4.4]} />
-          <meshStandardMaterial color="#191E25" roughness={0.48} metalness={0.28} />
+          <meshStandardMaterial color="#4a3426" roughness={0.52} metalness={0.18} />
         </mesh>
         <mesh position={[-0.08, 1.13, 0]} castShadow>
           <boxGeometry args={[1.28, 0.07, 4.56]} />
-          <meshStandardMaterial color="#242A32" roughness={0.25} metalness={0.5} />
+          <meshStandardMaterial color="#242A32" roughness={0.22} metalness={0.55} />
         </mesh>
+        {/* Warm under-counter architectural strip */}
+        <mesh position={[-0.57, 0.96, 0]}>
+          <boxGeometry args={[0.02, 0.03, 4.2]} />
+          <meshStandardMaterial color="#ffd6a5" emissive="#f6c89f" emissiveIntensity={0.9} />
+        </mesh>
+        <pointLight position={[-1.2, 1.5, 0]} color="#ffe2bd" intensity={7} distance={10} />
         {/* Reception Check-in Tablet */}
         <group position={[-0.42, 1.38, 1.1]} rotation={[0, -0.5, 0]}>
           <mesh castShadow>

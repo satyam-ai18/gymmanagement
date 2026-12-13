@@ -112,11 +112,11 @@ function AdjustableBench({ position, rotationY = 0 }: { position: [number, numbe
       </mesh>
       <mesh position={[0, 0.42, 0.24]} castShadow>
         <boxGeometry args={[0.32, 0.08, 0.42]} />
-        <meshStandardMaterial color="#242A32" roughness={0.62} metalness={0.12} />
+        <meshStandardMaterial color="#3c2b23" roughness={0.55} metalness={0.12} />
       </mesh>
       <mesh position={[0, 0.52, -0.32]} rotation={[-0.32, 0, 0]} castShadow>
         <boxGeometry args={[0.32, 0.08, 0.78]} />
-        <meshStandardMaterial color="#242A32" roughness={0.62} metalness={0.12} />
+        <meshStandardMaterial color="#3c2b23" roughness={0.55} metalness={0.12} />
       </mesh>
     </group>
   );
@@ -240,7 +240,7 @@ function LegPressMachine({ position }: { position: [number, number, number] }) {
       {/* Seat & Backrest */}
       <mesh position={[0, 0.58, 0.62]} rotation={[-0.45, 0, 0]} castShadow>
         <boxGeometry args={[0.52, 0.12, 0.85]} />
-        <meshStandardMaterial color="#111419" roughness={0.65} />
+        <meshStandardMaterial color="#3c2b23" roughness={0.58} />
       </mesh>
     </group>
   );
@@ -255,11 +255,11 @@ function ChestPressMachine({ position }: { position: [number, number, number] })
       </mesh>
       <mesh position={[0, 0.46, 0.35]} castShadow>
         <boxGeometry args={[0.38, 0.1, 0.46]} />
-        <meshStandardMaterial color="#242A32" roughness={0.62} />
+        <meshStandardMaterial color="#3c2b23" roughness={0.56} />
       </mesh>
       <mesh position={[0, 0.92, 0.14]} rotation={[-0.12, 0, 0]} castShadow>
         <boxGeometry args={[0.36, 0.78, 0.1]} />
-        <meshStandardMaterial color="#242A32" roughness={0.62} />
+        <meshStandardMaterial color="#3c2b23" roughness={0.56} />
       </mesh>
       {[-0.36, 0.36].map((x) => (
         <mesh key={x} position={[x, 1.05, 0.25]} castShadow>

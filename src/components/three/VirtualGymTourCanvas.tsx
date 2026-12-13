@@ -6,7 +6,6 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { GymArchitecture } from "./GymArchitecture";
 import { GymEquipmentZone } from "./GymEquipmentZone";
-import { RealHumanAthletes } from "./RealHumanAthletes";
 
 // Camera waypoints inside the enclosed commercial gym (z = +16.5 to -68)
 const CAMERA_WAYPOINTS = [
@@ -127,24 +126,24 @@ function TourRig({
   return (
     <>
       <color attach="background" args={["#111419"]} />
-      <fog attach="fog" args={["#111419", 18, 62]} />
+      <fog attach="fog" args={["#15181e", 22, 68]} />
 
-      <ambientLight intensity={0.55} color="#F2F4F5" />
+      <ambientLight intensity={0.62} color="#fff0dc" />
+      <hemisphereLight args={["#ffe6c7", "#1e222a", 0.55]} />
       <directionalLight
         position={[5, 12, 8]}
-        intensity={1.3}
-        color="#F2F4F5"
+        intensity={1.45}
+        color="#fff1de"
         castShadow
         shadow-mapSize={[1024, 1024]}
       />
 
       <Suspense fallback={null}>
-        <Environment files="/assets/textures/studio_small_09_1k.hdr" environmentIntensity={0.62} />
+        <Environment files="/assets/textures/studio_small_09_1k.hdr" environmentIntensity={0.75} />
       </Suspense>
 
       <GymArchitecture scrollProgressRef={scrollProgressRef} reducedMotion={reducedMotion} />
       <GymEquipmentZone reducedMotion={reducedMotion} />
-      <RealHumanAthletes reducedMotion={reducedMotion} />
     </>
   );
 }

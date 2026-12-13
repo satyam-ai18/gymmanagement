@@ -359,15 +359,15 @@ export default function LandingPageClient({
       >
         <div className="tour-reveal max-w-lg rounded-2xl bg-[#191E25]/82 border border-white/[0.1] backdrop-blur-xl p-6 sm:p-8">
           <p className="hud-mono text-[11px] tracking-[0.22em] text-[#75B8CF] mb-2">
-            04 // LIVE 3D CARDIO & STRENGTH FLOOR
+            04 // CARDIO & CONDITIONING ZONE
           </p>
           <h2 className="text-2xl sm:text-4xl font-bold tracking-[-0.025em] text-[#F2F4F5]">
-            Active floor, real-time attendance.
+            Warm studio lighting, precision floor layout.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[#9aa3ae] leading-relaxed">
-            Watch runners on moving treadmills, strength athletes by the mirrors,
-            and functional training—all tracked inside GYMTRIX with 30-second
-            Gate QR check-ins and trainer workout splits.
+            Explore the commercial cardio lineup, sprint turf, and strength
+            stations—all tracked inside GYMTRIX with 30-second Gate QR
+            check-ins and trainer workout splits.
           </p>
           <div className="mt-5 grid grid-cols-3 gap-3 border-t border-white/[0.08] pt-4">
             <div>
