@@ -118,6 +118,7 @@ export function RealHumanAthletes({ reducedMotion }: { reducedMotion: boolean })
           cloned.traverse((obj) => {
             if ((obj as THREE.Mesh).isMesh) {
               const mesh = obj as THREE.Mesh;
+              mesh.frustumCulled = false;
               mesh.castShadow = true;
               mesh.receiveShadow = true;
               if (mesh.material instanceof THREE.MeshStandardMaterial) {

@@ -221,29 +221,29 @@ export default function LandingPageClient({
       {/* SCENE 01 // GYM ENTRANCE */}
       <section
         data-floor="0"
-        className="relative min-h-screen flex flex-col justify-between px-4 sm:px-8 lg:px-14 pt-24 sm:pt-32 pb-10 max-w-[1400px] mx-auto"
+        className="relative min-h-screen flex flex-col justify-between px-4 sm:px-8 lg:px-14 pt-20 sm:pt-32 pb-8 sm:pb-10 max-w-[1400px] mx-auto"
       >
-        <div className="max-w-lg pt-4 sm:pt-10">
-          <div className="hero-stagger inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#191E25]/85 border border-white/[0.1] backdrop-blur-md mb-6">
+        <div className="max-w-lg pt-2 sm:pt-8 max-sm:rounded-2xl max-sm:bg-[#111419]/72 max-sm:backdrop-blur-md max-sm:p-5 max-sm:border max-sm:border-white/[0.08]">
+          <div className="hero-stagger inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#191E25]/85 border border-white/[0.1] backdrop-blur-md mb-4 sm:mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-[#B9F43A]" />
             <span className="hud-mono text-[10px] tracking-[0.22em] text-[#75B8CF]">
               SCENE 01 // GYM ENTRANCE
             </span>
           </div>
 
-          <h1 className="hero-stagger text-[clamp(2.5rem,6vw,4.9rem)] font-bold leading-[0.96] tracking-[-0.035em] text-[#F2F4F5]">
+          <h1 className="hero-stagger text-[clamp(2.15rem,6vw,4.9rem)] font-bold leading-[0.96] tracking-[-0.035em] text-[#F2F4F5]">
             Step inside the
             <br />
             <span className="em-grad">modern gym floor.</span>
           </h1>
 
-          <p className="hero-stagger mt-5 text-base sm:text-lg text-[#9aa3ae] max-w-md leading-relaxed">
+          <p className="hero-stagger mt-4 sm:mt-5 text-sm sm:text-lg text-[#c2c9d2] sm:text-[#9aa3ae] max-w-md leading-relaxed">
             Scroll to walk through the GYMTRIX architectural studio—from
             automatic glass entrance doors and active training zones to the live
             management platform running the club.
           </p>
 
-          <div className="hero-stagger mt-8 flex flex-wrap items-center gap-3.5">
+          <div className="hero-stagger mt-6 sm:mt-8 flex flex-wrap items-center gap-3">
             <Link
               href={isAuthenticated ? "/dashboard" : "/register"}
               className="btn-sweep inline-flex items-center gap-2.5 px-6 py-3.5 rounded-md bg-[#B9F43A] text-[#111419] font-semibold text-sm tracking-tight hover:bg-[#c8f75e] transition-colors"
