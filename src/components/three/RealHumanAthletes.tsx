@@ -25,10 +25,10 @@ const PLACEMENTS: Array<{
   phaseOffset: number;
   tint: string;
 }> = [
-  // Runner 1 on Treadmill #2
-  { pos: [5.85, 0.25, -47.0], rotY: -Math.PI / 2, activity: "run", phaseOffset: 0.0, tint: "#75B8CF" },
-  // Runner 2 on Treadmill #3
-  { pos: [5.85, 0.25, -50.0], rotY: -Math.PI / 2, activity: "run", phaseOffset: 1.6, tint: "#B9F43A" },
+  // Runner 1 on Treadmill #2 (facing +X toward treadmill console)
+  { pos: [5.65, 0.25, -47.0], rotY: Math.PI / 2, activity: "run", phaseOffset: 0.0, tint: "#75B8CF" },
+  // Runner 2 on Treadmill #3 (facing +X toward treadmill console)
+  { pos: [5.65, 0.25, -50.0], rotY: Math.PI / 2, activity: "run", phaseOffset: 1.6, tint: "#B9F43A" },
   // Strength Athlete doing Dumbbell Curls near mirrors & dumbbell rack
   { pos: [-3.8, 0.0, -23.0], rotY: -Math.PI / 2, activity: "curl", phaseOffset: 0.4, tint: "#242A32" },
   // Functional Athlete doing Squats near Cardio & Kettlebell Zone
@@ -191,11 +191,11 @@ export function RealHumanAthletes({ reducedMotion }: { reducedMotion: boolean })
         setBoneOffset(inst, "spine", 0.1, s * 0.05, 0);
         setBoneOffset(inst, "head", -0.08, -s * 0.04, 0);
 
-        // Lower arms to sides first (-1.32 / +1.32 in ZXY), then swing cleanly forward/back in X
-        setBoneOffset(inst, "leftarm", 0.15 - s * 0.42, 0, -1.32, "ZXY");
-        setBoneOffset(inst, "leftforearm", 0.85, 0, 0.35);
-        setBoneOffset(inst, "rightarm", 0.15 + s * 0.42, 0, 1.32, "ZXY");
-        setBoneOffset(inst, "rightforearm", 0.85, 0, -0.35);
+        // Lower arms to sides (-1.42 / +1.42 in ZXY), elbows bent naturally forward (+X, 0 Z)
+        setBoneOffset(inst, "leftarm", 0.1 - s * 0.38, 0, -1.42, "ZXY");
+        setBoneOffset(inst, "leftforearm", 0.95, 0, 0);
+        setBoneOffset(inst, "rightarm", 0.1 + s * 0.38, 0, 1.42, "ZXY");
+        setBoneOffset(inst, "rightforearm", 0.95, 0, 0);
 
         // Natural athletic treadmill jog stride (feet stay close to moving belt)
         setBoneOffset(inst, "leftupleg", s * 0.34, 0, 0);
@@ -207,11 +207,11 @@ export function RealHumanAthletes({ reducedMotion }: { reducedMotion: boolean })
         const curlL = (Math.sin(w) + 1) * 0.5;
         const curlR = (Math.sin(w + Math.PI) + 1) * 0.5;
         setBoneOffset(inst, "spine", 0.04, 0, 0);
-        // Arms relaxed down at sides (-1.34 / +1.34), elbows curling cleanly
-        setBoneOffset(inst, "leftarm", 0.08, 0, -1.34, "ZXY");
-        setBoneOffset(inst, "leftforearm", 0.35 + curlL * 1.15, 0, 0.2);
-        setBoneOffset(inst, "rightarm", 0.08, 0, 1.34, "ZXY");
-        setBoneOffset(inst, "rightforearm", 0.35 + curlR * 1.15, 0, -0.2);
+        // Arms relaxed down at sides (-1.42 / +1.42), elbows curling cleanly forward
+        setBoneOffset(inst, "leftarm", 0.08, 0, -1.42, "ZXY");
+        setBoneOffset(inst, "leftforearm", 0.35 + curlL * 1.15, 0, 0);
+        setBoneOffset(inst, "rightarm", 0.08, 0, 1.42, "ZXY");
+        setBoneOffset(inst, "rightforearm", 0.35 + curlR * 1.15, 0, 0);
       } else if (inst.activity === "squat") {
         const sq = Math.pow((Math.sin(p * 1.6 - Math.PI / 2) + 1) * 0.5, 1.3);
         inst.root.position.y = inst.baseY - sq * 0.34;
@@ -220,11 +220,11 @@ export function RealHumanAthletes({ reducedMotion }: { reducedMotion: boolean })
         setBoneOffset(inst, "leftleg", sq * 1.08, 0, 0);
         setBoneOffset(inst, "rightupleg", -sq * 0.88, 0, 0);
         setBoneOffset(inst, "rightleg", sq * 1.08, 0, 0);
-        // Arms lowered to sides at top, reaching slightly forward as hips drop
-        setBoneOffset(inst, "leftarm", sq * 0.75, 0, -1.32, "ZXY");
-        setBoneOffset(inst, "leftforearm", 0.35, 0, 0.2);
-        setBoneOffset(inst, "rightarm", sq * 0.75, 0, 1.32, "ZXY");
-        setBoneOffset(inst, "rightforearm", 0.35, 0, -0.2);
+        // Arms hang straight down at sides at top, reaching forward as hips drop
+        setBoneOffset(inst, "leftarm", sq * 0.55, 0, -1.44, "ZXY");
+        setBoneOffset(inst, "leftforearm", 0.25, 0, 0);
+        setBoneOffset(inst, "rightarm", sq * 0.55, 0, 1.44, "ZXY");
+        setBoneOffset(inst, "rightforearm", 0.25, 0, 0);
       }
     });
   });
