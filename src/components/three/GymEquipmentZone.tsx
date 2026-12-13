@@ -445,10 +445,6 @@ export function GymEquipmentZone({ reducedMotion = false }: { reducedMotion?: bo
           </mesh>
         ))}
       </group>
-
-      {/* REAL GLB DUMBBELL PROPS ON FLOOR NEAR BENCH */}
-      <group ref={prop1Ref} position={[-3.3, 0, -21]} />
-      <group ref={prop2Ref} position={[-3.3, 0, -25]} />
     </group>
   );
 }

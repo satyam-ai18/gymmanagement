@@ -153,14 +153,15 @@ export function GymArchitecture({
       {[-16, -32, -48, -64].map((sz) => (
         <group key={sz} position={[0, 4.93, sz]}>
           <mesh>
-            <planeGeometry args={[5.4, 3.6]} />
+            <planeGeometry args={[4.8, 3.0]} />
             <meshStandardMaterial
-              color="#dce7f2"
-              emissive="#c5d7ea"
-              emissiveIntensity={0.65}
+              color="#1c2430"
+              emissive="#47596e"
+              emissiveIntensity={0.22}
+              roughness={0.35}
             />
           </mesh>
-          <pointLight position={[0, -0.5, 0]} color="#edf3fa" intensity={10} distance={20} />
+          <pointLight position={[0, -0.5, 0]} color="#edf3fa" intensity={11} distance={22} />
         </group>
       ))}
 

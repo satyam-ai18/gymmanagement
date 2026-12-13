@@ -12,8 +12,8 @@ import { RealHumanAthletes } from "./RealHumanAthletes";
 const CAMERA_WAYPOINTS = [
   { pos: new THREE.Vector3(0.0, 1.85, 16.5), look: new THREE.Vector3(0.0, 1.8, 4.0) },     // 0: Glass Storefront Entrance
   { pos: new THREE.Vector3(0.4, 1.8, 1.5), look: new THREE.Vector3(1.2, 1.5, -14.0) },     // 1: Reception & Entry Corridor
-  { pos: new THREE.Vector3(-0.6, 1.9, -15.5), look: new THREE.Vector3(-2.4, 1.2, -27.0) }, // 2: Dumbbell Gallery & Mirrors
-  { pos: new THREE.Vector3(0.5, 2.0, -32.0), look: new THREE.Vector3(-1.2, 1.35, -46.0) }, // 3: Squat Racks & Cable Zone
+  { pos: new THREE.Vector3(-0.6, 1.9, -15.5), look: new THREE.Vector3(-2.4, 1.2, -25.0) }, // 2: Dumbbell Gallery & Curl Athlete
+  { pos: new THREE.Vector3(0.6, 2.05, -39.0), look: new THREE.Vector3(4.0, 1.3, -49.0) },  // 3: Cardio Treadmills & Squat Zone
   { pos: new THREE.Vector3(0.2, 2.1, -46.0), look: new THREE.Vector3(1.5, 1.3, -58.0) },   // 4: Cardio & Turf Conditioning
   { pos: new THREE.Vector3(-1.2, 2.2, -60.0), look: new THREE.Vector3(0.5, 1.4, -72.0) },  // 5: Full Floor Perspective
   { pos: new THREE.Vector3(0.0, 2.35, -70.0), look: new THREE.Vector3(0.0, 1.8, -28.0) },  // 6: Architectural Overview Lookback

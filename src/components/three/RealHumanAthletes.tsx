@@ -14,26 +14,9 @@ interface RigInstance {
   activity: ActivityType;
   phaseOffset: number;
   baseY: number;
-  bones: Record<string, THREE.Object3D | undefined>;
+  bones: Record<string, THREE.Object3D>;
   restQuats: Record<string, THREE.Quaternion>;
 }
-
-const BONE_NAMES = [
-  "mixamorig:Hips",
-  "mixamorig:Spine",
-  "mixamorig:Spine1",
-  "mixamorig:Head",
-  "mixamorig:LeftArm",
-  "mixamorig:LeftForeArm",
-  "mixamorig:RightArm",
-  "mixamorig:RightForeArm",
-  "mixamorig:LeftUpLeg",
-  "mixamorig:LeftLeg",
-  "mixamorig:LeftFoot",
-  "mixamorig:RightUpLeg",
-  "mixamorig:RightLeg",
-  "mixamorig:RightFoot",
-];
 
 const PLACEMENTS: Array<{
   pos: [number, number, number];
@@ -43,37 +26,61 @@ const PLACEMENTS: Array<{
   tint: string;
 }> = [
   // Runner 1 on Treadmill #2
-  { pos: [5.95, 0.25, -47.0], rotY: -Math.PI / 2, activity: "run", phaseOffset: 0.0, tint: "#75B8CF" },
-  // Runner 2 on Treadmill #4
-  { pos: [5.95, 0.25, -53.0], rotY: -Math.PI / 2, activity: "run", phaseOffset: 1.7, tint: "#B9F43A" },
-  // Strength Athlete doing Dumbbell Curls near mirrors & benches
-  { pos: [-3.5, 0.0, -23.0], rotY: -Math.PI / 2, activity: "curl", phaseOffset: 0.4, tint: "#242A32" },
-  // Functional Athlete doing Squats near Kettlebell Rack
-  { pos: [3.4, 0.0, -33.0], rotY: -0.6, activity: "squat", phaseOffset: 0.9, tint: "#75B8CF" },
+  { pos: [5.85, 0.25, -47.0], rotY: -Math.PI / 2, activity: "run", phaseOffset: 0.0, tint: "#75B8CF" },
+  // Runner 2 on Treadmill #3
+  { pos: [5.85, 0.25, -50.0], rotY: -Math.PI / 2, activity: "run", phaseOffset: 1.6, tint: "#B9F43A" },
+  // Strength Athlete doing Dumbbell Curls near mirrors & dumbbell rack
+  { pos: [-3.8, 0.0, -23.0], rotY: -Math.PI / 2, activity: "curl", phaseOffset: 0.4, tint: "#242A32" },
+  // Functional Athlete doing Squats near Cardio & Kettlebell Zone
+  { pos: [2.4, 0.0, -45.5], rotY: -0.45, activity: "squat", phaseOffset: 0.9, tint: "#75B8CF" },
 ];
 
 const _euler = new THREE.Euler();
 const _deltaQ = new THREE.Quaternion();
 
+function normalizeBoneKey(name: string): string {
+  return name.replace(/^mixamorig:?/i, "").toLowerCase();
+}
+
 function setBoneOffset(
   inst: RigInstance,
-  boneName: string,
+  key: string,
   rx: number,
   ry: number,
   rz: number
 ) {
-  const bone = inst.bones[boneName];
-  const rest = inst.restQuats[boneName];
+  const bone = inst.bones[key];
+  const rest = inst.restQuats[key];
   if (!bone || !rest) return;
   _euler.set(rx, ry, rz, "XYZ");
   _deltaQ.setFromEuler(_euler);
   bone.quaternion.copy(rest).multiply(_deltaQ);
 }
 
+function createHandDumbbell(): THREE.Group {
+  const g = new THREE.Group();
+  const bar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.015, 0.015, 0.26, 10),
+    new THREE.MeshStandardMaterial({ color: "#D1D5DB", metalness: 0.9, roughness: 0.2 })
+  );
+  bar.rotation.z = Math.PI / 2;
+  g.add(bar);
+  [-0.1, 0.1].forEach((x) => {
+    const plate = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.06, 0.055, 6),
+      new THREE.MeshStandardMaterial({ color: "#191E25", roughness: 0.65 })
+    );
+    plate.rotation.z = Math.PI / 2;
+    plate.position.x = x;
+    g.add(plate);
+  });
+  return g;
+}
+
 /**
- * Loads the real Mixamo-rigged human character GLB (public/assets/3d/athlete-female.glb),
- * clones it with SkeletonUtils, and drives anatomical skeletal bone rotations for
- * running on treadmills, dumbbell curls, and squats.
+ * Loads the Mixamo-rigged human character GLB (public/assets/3d/athlete-female.glb),
+ * normalizes bone names (handling GLTFLoader colon stripping), and drives anatomical
+ * skeletal animations for treadmill running, dumbbell curls, and squats.
  */
 export function RealHumanAthletes({ reducedMotion }: { reducedMotion: boolean }) {
   const containerRef = useRef<THREE.Group>(null);
@@ -94,7 +101,6 @@ export function RealHumanAthletes({ reducedMotion }: { reducedMotion: boolean })
       (gltf) => {
         if (disposed || !gltf.scene || !container) return;
 
-        // Compute normalized human height (~1.68m)
         const box = new THREE.Box3().setFromObject(gltf.scene);
         const size = new THREE.Vector3();
         box.getSize(size);
@@ -105,6 +111,9 @@ export function RealHumanAthletes({ reducedMotion }: { reducedMotion: boolean })
           cloned.scale.setScalar(scale);
           cloned.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
           cloned.rotation.y = cfg.rotY;
+
+          const bones: Record<string, THREE.Object3D> = {};
+          const restQuats: Record<string, THREE.Quaternion> = {};
 
           cloned.traverse((obj) => {
             if ((obj as THREE.Mesh).isMesh) {
@@ -118,17 +127,28 @@ export function RealHumanAthletes({ reducedMotion }: { reducedMotion: boolean })
                 mesh.material = clonedMat;
               }
             }
-          });
-
-          const bones: Record<string, THREE.Object3D | undefined> = {};
-          const restQuats: Record<string, THREE.Quaternion> = {};
-          BONE_NAMES.forEach((bName) => {
-            const found = cloned.getObjectByName(bName);
-            if (found) {
-              bones[bName] = found;
-              restQuats[bName] = found.quaternion.clone();
+            if ((obj as THREE.Bone).isBone || obj.name.toLowerCase().includes("mixamorig")) {
+              const k = normalizeBoneKey(obj.name);
+              bones[k] = obj;
+              restQuats[k] = obj.quaternion.clone();
             }
           });
+
+          // Attach dumbbells to hands for the strength curl athlete
+          if (cfg.activity === "curl") {
+            const lh = bones["lefthand"];
+            const rh = bones["righthand"];
+            if (lh) {
+              const dbL = createHandDumbbell();
+              dbL.scale.setScalar(1 / scale);
+              lh.add(dbL);
+            }
+            if (rh) {
+              const dbR = createHandDumbbell();
+              dbR.scale.setScalar(1 / scale);
+              rh.add(dbR);
+            }
+          }
 
           container.add(cloned);
           instancesRef.current.push({
@@ -154,8 +174,8 @@ export function RealHumanAthletes({ reducedMotion }: { reducedMotion: boolean })
   }, []);
 
   useFrame(({ clock }) => {
-    if (reducedMotion || instancesRef.current.length === 0) return;
-    const t = clock.getElapsedTime();
+    if (instancesRef.current.length === 0) return;
+    const t = reducedMotion ? 0 : clock.getElapsedTime();
 
     instancesRef.current.forEach((inst) => {
       const p = t + inst.phaseOffset;
@@ -166,40 +186,41 @@ export function RealHumanAthletes({ reducedMotion }: { reducedMotion: boolean })
         const c = Math.cos(w);
         inst.root.position.y = inst.baseY + Math.abs(Math.sin(w)) * 0.045;
 
-        setBoneOffset(inst, "mixamorig:Spine", 0.14, s * 0.06, 0);
-        setBoneOffset(inst, "mixamorig:Head", -0.1, -s * 0.04, 0);
+        setBoneOffset(inst, "spine", 0.14, s * 0.06, 0);
+        setBoneOffset(inst, "head", -0.1, -s * 0.04, 0);
 
-        // Opposite arm-leg running swing with bent elbows
-        setBoneOffset(inst, "mixamorig:LeftArm", 0.15 - s * 0.55, 0, 1.15);
-        setBoneOffset(inst, "mixamorig:LeftForeArm", -1.25, 0, 0);
-        setBoneOffset(inst, "mixamorig:RightArm", 0.15 + s * 0.55, 0, -1.15);
-        setBoneOffset(inst, "mixamorig:RightForeArm", -1.25, 0, 0);
+        // Arms down at sides + bent elbows + running swing
+        setBoneOffset(inst, "leftarm", 0.25 - s * 0.52, 0, 1.25);
+        setBoneOffset(inst, "leftforearm", 0, 0, 1.35);
+        setBoneOffset(inst, "rightarm", 0.25 + s * 0.52, 0, -1.25);
+        setBoneOffset(inst, "rightforearm", 0, 0, -1.35);
 
-        // Running stride + knee flexion
-        setBoneOffset(inst, "mixamorig:LeftUpLeg", s * 0.55, 0, 0);
-        setBoneOffset(inst, "mixamorig:LeftLeg", Math.max(0, -c) * 0.85 + 0.12, 0, 0);
-        setBoneOffset(inst, "mixamorig:RightUpLeg", -s * 0.55, 0, 0);
-        setBoneOffset(inst, "mixamorig:RightLeg", Math.max(0, c) * 0.85 + 0.12, 0, 0);
+        // Running leg stride
+        setBoneOffset(inst, "leftupleg", s * 0.52, 0, 0);
+        setBoneOffset(inst, "leftleg", Math.max(0, -c) * 0.85 + 0.12, 0, 0);
+        setBoneOffset(inst, "rightupleg", -s * 0.52, 0, 0);
+        setBoneOffset(inst, "rightleg", Math.max(0, c) * 0.85 + 0.12, 0, 0);
       } else if (inst.activity === "curl") {
-        const w = p * 2.1;
+        const w = p * 2.2;
         const curlL = (Math.sin(w) + 1) * 0.5;
         const curlR = (Math.sin(w + Math.PI) + 1) * 0.5;
-        setBoneOffset(inst, "mixamorig:Spine", 0.04, 0, 0);
-        setBoneOffset(inst, "mixamorig:LeftArm", 0.12, 0, 1.32);
-        setBoneOffset(inst, "mixamorig:LeftForeArm", -0.25 - curlL * 1.35, 0, 0);
-        setBoneOffset(inst, "mixamorig:RightArm", 0.12, 0, -1.32);
-        setBoneOffset(inst, "mixamorig:RightForeArm", -0.25 - curlR * 1.35, 0, 0);
+        setBoneOffset(inst, "spine", 0.04, 0, 0);
+        // Bring upper arms cleanly down to sides
+        setBoneOffset(inst, "leftarm", 0.12, 0, 1.32);
+        setBoneOffset(inst, "leftforearm", 0.3 + curlL * 1.35, 0, 0.25);
+        setBoneOffset(inst, "rightarm", 0.12, 0, -1.32);
+        setBoneOffset(inst, "rightforearm", 0.3 + curlR * 1.35, 0, -0.25);
       } else if (inst.activity === "squat") {
         const sq = Math.pow((Math.sin(p * 1.6 - Math.PI / 2) + 1) * 0.5, 1.3);
-        inst.root.position.y = inst.baseY - sq * 0.36;
-        setBoneOffset(inst, "mixamorig:Spine", sq * 0.34, 0, 0);
-        setBoneOffset(inst, "mixamorig:LeftUpLeg", -sq * 0.95, 0, 0);
-        setBoneOffset(inst, "mixamorig:LeftLeg", sq * 1.15, 0, 0);
-        setBoneOffset(inst, "mixamorig:RightUpLeg", -sq * 0.95, 0, 0);
-        setBoneOffset(inst, "mixamorig:RightLeg", sq * 1.15, 0, 0);
-        // Arms counterbalance forward as hips drop
-        setBoneOffset(inst, "mixamorig:LeftArm", -sq * 0.85, 0, 1.2);
-        setBoneOffset(inst, "mixamorig:RightArm", -sq * 0.85, 0, -1.2);
+        inst.root.position.y = inst.baseY - sq * 0.34;
+        setBoneOffset(inst, "spine", sq * 0.32, 0, 0);
+        setBoneOffset(inst, "leftupleg", -sq * 0.92, 0, 0);
+        setBoneOffset(inst, "leftleg", sq * 1.12, 0, 0);
+        setBoneOffset(inst, "rightupleg", -sq * 0.92, 0, 0);
+        setBoneOffset(inst, "rightleg", sq * 1.12, 0, 0);
+        // Arms lowered & counterbalancing forward during squat
+        setBoneOffset(inst, "leftarm", -sq * 0.9, 0, 1.28);
+        setBoneOffset(inst, "rightarm", -sq * 0.9, 0, -1.28);
       }
     });
   });
