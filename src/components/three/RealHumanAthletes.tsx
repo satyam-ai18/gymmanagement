@@ -47,12 +47,13 @@ function setBoneOffset(
   key: string,
   rx: number,
   ry: number,
-  rz: number
+  rz: number,
+  order: THREE.EulerOrder = "XYZ"
 ) {
   const bone = inst.bones[key];
   const rest = inst.restQuats[key];
   if (!bone || !rest) return;
-  _euler.set(rx, ry, rz, "XYZ");
+  _euler.set(rx, ry, rz, order);
   _deltaQ.setFromEuler(_euler);
   bone.quaternion.copy(rest).multiply(_deltaQ);
 }
@@ -182,46 +183,48 @@ export function RealHumanAthletes({ reducedMotion }: { reducedMotion: boolean })
       const p = t + inst.phaseOffset;
 
       if (inst.activity === "run") {
-        const w = p * 6.4;
+        const w = p * 6.0;
         const s = Math.sin(w);
         const c = Math.cos(w);
-        inst.root.position.y = inst.baseY + Math.abs(Math.sin(w)) * 0.045;
+        inst.root.position.y = inst.baseY + Math.abs(Math.sin(w)) * 0.035;
 
-        setBoneOffset(inst, "spine", 0.14, s * 0.06, 0);
-        setBoneOffset(inst, "head", -0.1, -s * 0.04, 0);
+        setBoneOffset(inst, "spine", 0.1, s * 0.05, 0);
+        setBoneOffset(inst, "head", -0.08, -s * 0.04, 0);
 
-        // Arms down at sides + bent elbows + running swing
-        setBoneOffset(inst, "leftarm", 0.25 - s * 0.52, 0, 1.25);
-        setBoneOffset(inst, "leftforearm", 0, 0, 1.35);
-        setBoneOffset(inst, "rightarm", 0.25 + s * 0.52, 0, -1.25);
-        setBoneOffset(inst, "rightforearm", 0, 0, -1.35);
+        // Lower arms to sides first (-1.32 / +1.32 in ZXY), then swing cleanly forward/back in X
+        setBoneOffset(inst, "leftarm", 0.15 - s * 0.42, 0, -1.32, "ZXY");
+        setBoneOffset(inst, "leftforearm", 0.85, 0, 0.35);
+        setBoneOffset(inst, "rightarm", 0.15 + s * 0.42, 0, 1.32, "ZXY");
+        setBoneOffset(inst, "rightforearm", 0.85, 0, -0.35);
 
-        // Running leg stride
-        setBoneOffset(inst, "leftupleg", s * 0.52, 0, 0);
-        setBoneOffset(inst, "leftleg", Math.max(0, -c) * 0.85 + 0.12, 0, 0);
-        setBoneOffset(inst, "rightupleg", -s * 0.52, 0, 0);
-        setBoneOffset(inst, "rightleg", Math.max(0, c) * 0.85 + 0.12, 0, 0);
+        // Natural athletic treadmill jog stride (feet stay close to moving belt)
+        setBoneOffset(inst, "leftupleg", s * 0.34, 0, 0);
+        setBoneOffset(inst, "leftleg", Math.max(0, -c) * 0.58 + 0.1, 0, 0);
+        setBoneOffset(inst, "rightupleg", -s * 0.34, 0, 0);
+        setBoneOffset(inst, "rightleg", Math.max(0, c) * 0.58 + 0.1, 0, 0);
       } else if (inst.activity === "curl") {
         const w = p * 2.2;
         const curlL = (Math.sin(w) + 1) * 0.5;
         const curlR = (Math.sin(w + Math.PI) + 1) * 0.5;
         setBoneOffset(inst, "spine", 0.04, 0, 0);
-        // Bring upper arms cleanly down to sides
-        setBoneOffset(inst, "leftarm", 0.12, 0, 1.32);
-        setBoneOffset(inst, "leftforearm", 0.3 + curlL * 1.35, 0, 0.25);
-        setBoneOffset(inst, "rightarm", 0.12, 0, -1.32);
-        setBoneOffset(inst, "rightforearm", 0.3 + curlR * 1.35, 0, -0.25);
+        // Arms relaxed down at sides (-1.34 / +1.34), elbows curling cleanly
+        setBoneOffset(inst, "leftarm", 0.08, 0, -1.34, "ZXY");
+        setBoneOffset(inst, "leftforearm", 0.35 + curlL * 1.15, 0, 0.2);
+        setBoneOffset(inst, "rightarm", 0.08, 0, 1.34, "ZXY");
+        setBoneOffset(inst, "rightforearm", 0.35 + curlR * 1.15, 0, -0.2);
       } else if (inst.activity === "squat") {
         const sq = Math.pow((Math.sin(p * 1.6 - Math.PI / 2) + 1) * 0.5, 1.3);
         inst.root.position.y = inst.baseY - sq * 0.34;
-        setBoneOffset(inst, "spine", sq * 0.32, 0, 0);
-        setBoneOffset(inst, "leftupleg", -sq * 0.92, 0, 0);
-        setBoneOffset(inst, "leftleg", sq * 1.12, 0, 0);
-        setBoneOffset(inst, "rightupleg", -sq * 0.92, 0, 0);
-        setBoneOffset(inst, "rightleg", sq * 1.12, 0, 0);
-        // Arms lowered & counterbalancing forward during squat
-        setBoneOffset(inst, "leftarm", -sq * 0.9, 0, 1.28);
-        setBoneOffset(inst, "rightarm", -sq * 0.9, 0, -1.28);
+        setBoneOffset(inst, "spine", sq * 0.28, 0, 0);
+        setBoneOffset(inst, "leftupleg", -sq * 0.88, 0, 0);
+        setBoneOffset(inst, "leftleg", sq * 1.08, 0, 0);
+        setBoneOffset(inst, "rightupleg", -sq * 0.88, 0, 0);
+        setBoneOffset(inst, "rightleg", sq * 1.08, 0, 0);
+        // Arms lowered to sides at top, reaching slightly forward as hips drop
+        setBoneOffset(inst, "leftarm", sq * 0.75, 0, -1.32, "ZXY");
+        setBoneOffset(inst, "leftforearm", 0.35, 0, 0.2);
+        setBoneOffset(inst, "rightarm", sq * 0.75, 0, 1.32, "ZXY");
+        setBoneOffset(inst, "rightforearm", 0.35, 0, -0.2);
       }
     });
   });
