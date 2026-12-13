@@ -151,7 +151,7 @@ export function GymArchitecture({
       </mesh>
       {[-16, -32, -48, -64].map((sz) => (
         <group key={sz} position={[0, 4.93, sz]}>
-          <mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
             <planeGeometry args={[4.8, 3.0]} />
             <meshStandardMaterial
               color="#26201a"
